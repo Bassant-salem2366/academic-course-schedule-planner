@@ -1,7 +1,7 @@
 from contextlib import closing
 
 
-def get_catalog():
+def get_catalog(search=""):
 
     from src.models.database import get_connection
 
@@ -40,8 +40,22 @@ def get_catalog():
                 AND C.CourseStatus = 'Active'
                 AND S.SectionStatus = 'Active'
 
+                AND (
+                    ? = ''
+                    OR CHARINDEX(LOWER(?), LOWER(C.code)) > 0
+                    OR CHARINDEX(LOWER(?), LOWER(C.title)) > 0
+                    OR CHARINDEX(LOWER(?), LOWER(C.department)) > 0
+                )
+
             ORDER BY C.code, S.sectionNo
-        """, (semester.semesterID,))
+
+        """, (
+            semester.semesterID,
+            search,
+            search,
+            search,
+            search
+        ))
 
         courses = cursor.fetchall()
 
