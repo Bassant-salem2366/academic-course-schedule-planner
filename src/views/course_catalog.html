@@ -22,8 +22,23 @@
         <h1>CourseCompass</h1>
 
         <nav>
-            <a href="/">Home</a>
-            <a href="/courses">Course Catalog</a>
+            {% if session.get("role") == "Administrator" %}
+                <a href="/admin/dashboard">Dashboard</a>
+                <a href="/admin/users">Manage Users</a>
+                <a href="/admin/courses">Manage Courses</a>
+                <a href="/courses">Course Catalog</a>
+                <a href="/logout">Logout</a>
+            {% elif session.get("role") == "Student" %}
+                <a href="/student/dashboard">Dashboard</a>
+                <a href="/student/profile">Profile</a>
+                <a href="/student/gpa">GPA Calculator</a>
+                <a href="/courses">Course Catalog</a>
+                <a href="/student/timetable">Timetable</a>
+                <a href="/logout">Logout</a>
+            {% else %}
+                <a href="/login">Login</a>
+                <a href="/courses">Course Catalog</a>
+            {% endif %}
         </nav>
 
     </header>
