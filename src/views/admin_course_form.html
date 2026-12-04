@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Add Course | CourseCompass</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/catalog.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin_courses.css') }}">
+
+</head>
+
+<body>
+
+    <header>
+
+        <h1>CourseCompass | Admin</h1>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/admin/courses">Manage Courses</a>
+        </nav>
+
+    </header>
+
+    <main>
+
+        <a href="/admin/courses" class="back-button">
+            Back to Management
+        </a>
+
+        <h2>Add New Course</h2>
+
+        <div class="admin-card">
+
+            {% if error %}
+
+            <p class="error-message">
+                {{ error }}
+            </p>
+
+            {% endif %}
+
+            <form method="POST" class="admin-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <label>Course Code</label>
+
+                <input type="text"
+                       name="code"
+                       placeholder="Example: CSAI301"
+                       value="{{ request.form.get('code', '') }}"
+                       maxlength="100"
+                       required>
+
+                <label>Course Title</label>
+
+                <input type="text"
+                       name="title"
+                       placeholder="Enter course title"
+                       value="{{ request.form.get('title', '') }}"
+                       maxlength="100"
+                       required>
+
+                <label>Department</label>
+
+                <input type="text"
+                       name="department"
+                       placeholder="Example: CSAI"
+                       value="{{ request.form.get('department', '') }}"
+                       maxlength="100"
+                       required>
+
+                <label>Credit Hours</label>
+
+                <input type="number"
+                       name="credits"
+                       min="1"
+                       max="2147483647"
+                       value="{{ request.form.get('credits', '3') }}"
+                       required>
+
+                <label>Description</label>
+
+                <textarea name="description"
+                          rows="5"
+                          maxlength="500"
+                          placeholder="Enter course description">{{ request.form.get('description', '') }}</textarea>
+
+                <div class="form-actions">
+
+                    <button type="submit"
+                            class="primary-button">
+                        Save Course
+                    </button>
+
+                    <a href="/admin/courses"
+                       class="back-button">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

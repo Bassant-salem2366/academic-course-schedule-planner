@@ -82,7 +82,18 @@
 
         <div class="admin-card">
 
-            <h3>Manage Courses</h3>
+            <div class="admin-card-heading">
+  
+                <h3>Manage Courses</h3>
+
+    <a href="{{ url_for('admin_course.create_course') }}"
+       class="primary-button">
+
+        + Add Course
+
+    </a>
+
+</div>
 
             <div class="table-container">
 

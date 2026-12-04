@@ -60,3 +60,45 @@ def get_all_sections():
         """)
 
         return cursor.fetchall()
+def add_course(code, title, department, credits, description):
+
+    import pyodbc
+
+    from src.models.database import get_connection
+
+    with closing(get_connection()) as conn:
+
+        cursor = conn.cursor()
+
+        try:
+
+            cursor.execute("""
+                INSERT INTO dbo.Course
+                (
+                    code,
+                    title,
+                    department,
+                    creditHours,
+                    description,
+                    CourseStatus
+                )
+
+                VALUES (?, ?, ?, ?, ?, 'Active')
+
+            """, (
+                code,
+                title,
+                department,
+                credits,
+                description
+            ))
+
+            conn.commit()
+
+            return True
+
+        except pyodbc.IntegrityError:
+
+            conn.rollback()
+
+            return False    
