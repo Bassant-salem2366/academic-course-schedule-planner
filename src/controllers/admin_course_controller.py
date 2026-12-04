@@ -1,4 +1,4 @@
-import os
+
 import re
 import secrets
 
@@ -6,7 +6,7 @@ from datetime import datetime
 
 from flask import Blueprint, render_template
 from flask import request, abort, redirect
-from flask import url_for, current_app
+from flask import url_for, current_app , session
 
 from src.models import admin_course as model
 
@@ -35,13 +35,7 @@ DAYS = (
 @admin_course_bp.before_request
 def check_admin():
 
-    if not (
-        os.getenv('COURSECOMPASS_ADMIN_TEST') == '1'
-        and request.remote_addr == '127.0.0.1'
-        and request.host.split(':')[0]
-            in ('127.0.0.1', 'localhost')
-    ):
-
+    if session.get('role') != 'Administrator':
         abort(403)
 
     if request.method == 'POST':
