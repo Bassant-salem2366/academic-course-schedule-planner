@@ -1,7 +1,7 @@
 -- 8. Insert Sample Data
 -- ==========================================
 
-USE CourseCompass;
+USE CourseCompassDB;
 GO
 
 -- Insert Courses
