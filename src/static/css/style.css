@@ -1,0 +1,34 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #1e293b;
+}
+
+header {
+    background-color: #142d4e;
+    color: white;
+    padding: 20px 40px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+main {
+    text-align: center;
+    padding: 100px 20px;
+}
+
+h2 {
+    font-size: 36px;
+    color: #142d4e;
+}
+
+p {
+    font-size: 18px;
+}
+
+.status {
+    color: green;
+}

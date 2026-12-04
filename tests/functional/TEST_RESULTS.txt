@@ -1,0 +1,44 @@
+test_add_course (test_admin_courses.AdminCourseTests.test_add_course) ... ok
+test_admin_access_denied (test_admin_courses.AdminCourseTests.test_admin_access_denied) ... ok
+test_admin_dashboard (test_admin_courses.AdminCourseTests.test_admin_dashboard) ... ok
+test_archive_course (test_admin_courses.AdminCourseTests.test_archive_course) ... ok
+test_duplicate_course (test_admin_courses.AdminCourseTests.test_duplicate_course) ... ok
+test_edit_course (test_admin_courses.AdminCourseTests.test_edit_course) ... ok
+test_invalid_course_code (test_admin_courses.AdminCourseTests.test_invalid_course_code) ... ok
+test_invalid_credit_hours (test_admin_courses.AdminCourseTests.test_invalid_credit_hours) ... ok
+test_invalid_csrf_token (test_admin_courses.AdminCourseTests.test_invalid_csrf_token) ... ok
+test_add_section (test_admin_sections.AdminSectionTests.test_add_section) ... ok
+test_adjacent_time_slots (test_admin_sections.AdminSectionTests.test_adjacent_time_slots) ... ok
+test_archive_section (test_admin_sections.AdminSectionTests.test_archive_section) ... ok
+test_archived_course_visibility (test_admin_sections.AdminSectionTests.test_archived_course_visibility) ... ok
+test_capacity_below_enrollment (test_admin_sections.AdminSectionTests.test_capacity_below_enrollment) ... ok
+test_duplicate_section (test_admin_sections.AdminSectionTests.test_duplicate_section) ... ok
+test_edit_section (test_admin_sections.AdminSectionTests.test_edit_section) ... ok
+test_instructor_conflict (test_admin_sections.AdminSectionTests.test_instructor_conflict) ... ok
+test_internal_time_conflict (test_admin_sections.AdminSectionTests.test_internal_time_conflict) ... ok
+test_invalid_time (test_admin_sections.AdminSectionTests.test_invalid_time) ... ok
+test_negative_capacity (test_admin_sections.AdminSectionTests.test_negative_capacity) ... ok
+test_room_conflict (test_admin_sections.AdminSectionTests.test_room_conflict) ... ok
+test_case_insensitive_search (test_catalog.CatalogTests.test_case_insensitive_search) ... ok
+test_catalog_page (test_catalog.CatalogTests.test_catalog_page) ... ok
+test_no_search_results (test_catalog.CatalogTests.test_no_search_results) ... ok
+test_partial_search (test_catalog.CatalogTests.test_partial_search) ... ok
+test_search_by_code (test_catalog.CatalogTests.test_search_by_code) ... ok
+test_search_by_department (test_catalog.CatalogTests.test_search_by_department) ... ok
+test_search_by_title (test_catalog.CatalogTests.test_search_by_title) ... ok
+test_search_page (test_catalog.CatalogTests.test_search_page) ... ok
+test_upcoming_semester (test_catalog.CatalogTests.test_upcoming_semester) ... ok
+test_available_seats (test_course_details.CourseDetailsTests.test_available_seats) ... ok
+test_course_description (test_course_details.CourseDetailsTests.test_course_description) ... ok
+test_course_details_page (test_course_details.CourseDetailsTests.test_course_details_page) ... ok
+test_course_information (test_course_details.CourseDetailsTests.test_course_information) ... ok
+test_course_not_found (test_course_details.CourseDetailsTests.test_course_not_found) ... ok
+test_no_prerequisites (test_course_details.CourseDetailsTests.test_no_prerequisites) ... ok
+test_prerequisites (test_course_details.CourseDetailsTests.test_prerequisites) ... ok
+test_section_information (test_course_details.CourseDetailsTests.test_section_information) ... ok
+test_section_time (test_course_details.CourseDetailsTests.test_section_time) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 0.338s
+
+OK

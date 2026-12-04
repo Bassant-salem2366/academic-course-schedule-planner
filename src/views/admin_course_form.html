@@ -1,0 +1,141 @@
+{% extends 'admin_base.html' %}
+
+
+{% block title %}
+
+    {{ 'Edit Course' if course else 'Add Course' }}
+
+{% endblock %}
+
+
+{% block content %}
+
+<a href="{{ url_for('admin_course.manage_courses') }}"
+   class="back-button">
+
+    Back to Management
+
+</a>
+
+
+<h2>
+
+    {{ 'Edit Course' if course else 'Add New Course' }}
+
+</h2>
+
+
+<div class="admin-card">
+
+    {% if error %}
+
+        <p class="error-message" role="alert">
+
+            {{ error }}
+
+        </p>
+
+    {% endif %}
+
+
+    <form method="POST" class="admin-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+
+        <label for="code">
+            Course Code
+        </label>
+
+        <input id="code"
+               name="code"
+               type="text"
+               value="{{ course.code if course else request.form.get('code', '') }}"
+               maxlength="100"
+
+               {% if course %}
+
+                   readonly
+
+               {% else %}
+
+                   pattern="[A-Za-z0-9][A-Za-z0-9\-]*"
+
+               {% endif %}
+
+               required>
+
+
+        <label for="title">
+            Course Title
+        </label>
+
+        <input id="title"
+               type="text"
+               name="title"
+               value="{{ request.form.get('title', course.title if course else '') }}"
+               maxlength="100"
+               required>
+
+
+        <label for="department">
+            Department
+        </label>
+
+        <input id="department"
+               type="text"
+               name="department"
+               value="{{ request.form.get('department', course.department if course else '') }}"
+               maxlength="100"
+               required>
+
+
+        <label for="credits">
+            Credit Hours
+        </label>
+
+        <input id="credits"
+               type="number"
+               name="credits"
+               min="1"
+               max="2147483647"
+               value="{{ request.form.get('credits', course.creditHours if course else 3) }}"
+               required>
+
+
+        <label for="description">
+            Description
+        </label>
+
+        <textarea id="description"
+                  name="description"
+                  maxlength="500"
+                  rows="5">{{ request.form.get('description', (course.description or '') if course else '') }}</textarea>
+
+
+        <div class="form-actions">
+
+            <button class="primary-button"
+                    type="submit">
+
+                {{ 'Save Changes' if course else 'Save Course' }}
+
+            </button>
+
+            <a class="back-button"
+               href="{{ url_for('admin_course.manage_courses') }}">
+
+                Cancel
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+{% endblock %}
