@@ -1,0 +1,249 @@
+{% extends 'admin_base.html' %}
+
+
+{% block title %}
+
+    {{ 'Edit Section' if section else 'Add Section' }}
+
+{% endblock %}
+
+
+{% block content %}
+
+<a href="{{ url_for('admin_course.manage_courses') }}"
+   class="back-button">
+
+    Back to Management
+
+</a>
+
+
+<h2>
+
+    {{ 'Edit Section' if section else 'Add New Section' }}
+
+</h2>
+
+
+<div class="admin-card">
+
+    {% if error %}
+
+        <p class="error-message" role="alert">
+
+            {{ error }}
+
+        </p>
+
+    {% endif %}
+
+
+    <form method="POST" class="admin-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+
+        <!-- Section Number -->
+
+        <label for="section_no">
+            Section Number
+        </label>
+
+        <input id="section_no"
+               type="number"
+               name="section_no"
+               min="1"
+               max="2147483647"
+               value="{{ section.sectionNo if section else request.form.get('section_no', '') }}"
+
+               {% if section %}
+
+                   readonly
+
+               {% endif %}
+
+               required>
+
+
+        <!-- Course -->
+
+        <label for="course_code">
+            Course
+        </label>
+
+        {% set chosen_course = request.form.get(
+            'course_code',
+            section.courseCode if section else ''
+        ) %}
+
+        <select id="course_code"
+                name="course_code"
+                required>
+
+            <option value="">
+                Choose a course
+            </option>
+
+            {% for course in courses %}
+
+            <option value="{{ course.code }}"
+
+                {% if chosen_course == course.code %}
+
+                    selected
+
+                {% endif %}>
+
+                {{ course.code }} — {{ course.title }}
+
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- Semester -->
+
+        <label for="semester_id">
+            Semester
+        </label>
+
+        {% set chosen_semester = request.form.get(
+            'semester_id',
+            section.semesterID if section else ''
+        ) | string %}
+
+        <select id="semester_id"
+                name="semester_id"
+                required>
+
+            <option value="">
+                Choose a semester
+            </option>
+
+            {% for semester in semesters %}
+
+            <option value="{{ semester.semesterID }}"
+
+                {% if chosen_semester == semester.semesterID | string %}
+
+                    selected
+
+                {% endif %}>
+
+                {{ semester.name }}
+
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <!-- Instructor -->
+
+        <label for="instructor">
+            Instructor
+        </label>
+
+        <input id="instructor"
+               type="text"
+               name="instructor"
+               maxlength="100"
+               value="{{ request.form.get('instructor', section.instructor if section else '') }}"
+               required>
+
+
+        <!-- Room -->
+
+        <label for="room">
+            Room
+        </label>
+
+        <input id="room"
+               type="text"
+               name="room"
+               maxlength="50"
+               value="{{ request.form.get('room', (section.room or '') if section else '') }}"
+               required>
+
+
+        <!-- Capacity -->
+
+        <label for="capacity">
+            Capacity
+        </label>
+
+        <input id="capacity"
+               type="number"
+               name="capacity"
+               min="0"
+               max="2147483647"
+               value="{{ request.form.get('capacity', section.capacity if section else 30) }}"
+               required>
+
+        {% if section %}
+
+        <p class="form-help">
+
+            Current enrollment:
+            {{ section.enrolledCount }}.
+
+            Capacity cannot be below this number.
+
+        </p>
+
+        {% endif %}
+
+
+        <!-- Time Slots -->
+
+        <label for="slots">
+            Time Slots
+        </label>
+
+        <p class="form-help">
+
+            One slot per line: Day,Start,End
+            (24-hour time).
+
+            Example: Tuesday,09:00,11:00
+
+        </p>
+
+        <textarea id="slots"
+                  name="slots"
+                  rows="5"
+                  placeholder="Tuesday,09:00,11:00&#10;Thursday,13:00,15:00"
+                  required>{{ request.form.get('slots', slot_text) }}</textarea>
+
+
+        <!-- Actions -->
+
+        <div class="form-actions">
+
+            <button class="primary-button"
+                    type="submit">
+
+                {{ 'Save Changes' if section else 'Save Section' }}
+
+            </button>
+
+            <a class="back-button"
+               href="{{ url_for('admin_course.manage_courses') }}">
+
+                Cancel
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+{% endblock %}

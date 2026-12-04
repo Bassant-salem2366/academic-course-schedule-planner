@@ -1,256 +1,329 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'admin_base.html' %}
 
-<head>
 
-    <meta charset="UTF-8">
+{% block title %}
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    Course and Section Management
 
-    <title>Admin Management | CourseCompass</title>
+{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/catalog.css') }}">
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/admin_courses.css') }}">
+{% block content %}
 
-</head>
+<h2>Course and Section Management</h2>
 
-<body>
+<p>Manage academic courses and sections.</p>
 
-    <header>
 
-        <h1>CourseCompass | Admin</h1>
+{% if message %}
 
-        <nav>
-            <a href="/">Home</a>
-            <a href="/courses">Course Catalog</a>
-            <a href="/admin/courses">Manage Courses</a>
-        </nav>
+    <p class="success-message" role="status">
+        {{ message }}
+    </p>
 
-    </header>
+{% endif %}
 
-    <main>
 
-        <h2>Course and Section Management</h2>
+<!-- Statistics -->
 
-        <p>Manage academic courses and sections.</p>
+<div class="admin-stats">
 
-        <!-- Statistics -->
+    <div class="stat-card">
 
-        <div class="admin-stats">
+        <h3>Total Courses</h3>
 
-            <div class="stat-card">
-                <h3>Total Courses</h3>
-                <p>{{ courses | length }}</p>
-            </div>
+        <p>{{ courses | length }}</p>
 
-            <div class="stat-card">
-                <h3>Total Sections</h3>
-                <p>{{ sections | length }}</p>
-            </div>
+    </div>
 
-            <div class="stat-card">
+    <div class="stat-card">
 
-                <h3>Active Courses</h3>
+        <h3>Total Sections</h3>
 
-                <p>
-                    {{ courses
-                       | selectattr('CourseStatus', 'equalto', 'Active')
-                       | list | length }}
-                </p>
+        <p>{{ sections | length }}</p>
 
-            </div>
+    </div>
 
-            <div class="stat-card">
+    <div class="stat-card">
 
-                <h3>Archived Courses</h3>
+        <h3>Active Courses</h3>
 
-                <p>
-                    {{ courses
-                       | selectattr('CourseStatus', 'equalto', 'Archived')
-                       | list | length }}
-                </p>
+        <p>
+            {{ courses
+               | selectattr('CourseStatus', 'equalto', 'Active')
+               | list | length }}
+        </p>
 
-            </div>
+    </div>
 
-        </div>
+    <div class="stat-card">
 
-        <!-- Courses Table -->
+        <h3>Archived Courses</h3>
 
-        <div class="admin-card">
+        <p>
+            {{ courses
+               | selectattr('CourseStatus', 'equalto', 'Archived')
+               | list | length }}
+        </p>
 
-            <div class="admin-card-heading">
-  
-                <h3>Manage Courses</h3>
-
-    <a href="{{ url_for('admin_course.create_course') }}"
-       class="primary-button">
-
-        + Add Course
-
-    </a>
+    </div>
 
 </div>
 
-            <div class="table-container">
 
-                <table>
+<!-- Courses Table -->
 
-                    <thead>
+<div class="admin-card">
 
-                        <tr>
-                            <th>Course Code</th>
-                            <th>Course Title</th>
-                            <th>Department</th>
-                            <th>Credit Hours</th>
-                            <th>Status</th>
-                        </tr>
+    <div class="admin-card-heading">
 
-                    </thead>
+        <h3>Manage Courses</h3>
 
-                    <tbody>
+        <a class="primary-button"
+           href="{{ url_for('admin_course.course_form') }}">
 
-                        {% for course in courses %}
+            + Add Course
 
-                        <tr>
+        </a>
 
-                            <td>{{ course.code }}</td>
+    </div>
 
-                            <td>{{ course.title }}</td>
+    <div class="table-container">
 
-                            <td>{{ course.department }}</td>
+        <table>
 
-                            <td>{{ course.creditHours }}</td>
+            <thead>
 
-                            <td>
+                <tr>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Department</th>
+                    <th>Credit Hours</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
 
-                                {% if course.CourseStatus == "Active" %}
+            </thead>
 
-                                <span class="available">
-                                    Active
-                                </span>
+            <tbody>
 
-                                {% else %}
+                {% for course in courses %}
 
-                                <span class="archived">
-                                    Archived
-                                </span>
+                <tr>
 
-                                {% endif %}
+                    <td>{{ course.code }}</td>
 
-                            </td>
+                    <td>{{ course.title }}</td>
 
-                        </tr>
+                    <td>{{ course.department }}</td>
+
+                    <td>{{ course.creditHours }}</td>
+
+                    <td>
+
+                        <span class="{{ 'available' if course.CourseStatus == 'Active' else 'archived' }}">
+
+                            {{ course.CourseStatus }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="action-buttons">
+
+                            <a class="edit-button"
+                               href="{{ url_for('admin_course.course_form', code=course.code) }}">
+
+                                Edit
+
+                            </a>
+
+                            {% if course.CourseStatus == 'Active' %}
+
+                            <a class="archive-button"
+                               href="{{ url_for('admin_course.archive_course_action', code=course.code) }}">
+
+                                Archive
+
+                            </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="6">
+                        No courses found.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- Sections Table -->
+
+<div class="admin-card">
+
+    <div class="admin-card-heading">
+
+        <h3>Manage Sections</h3>
+
+        <a class="primary-button"
+           href="{{ url_for('admin_course.section_form') }}">
+
+            + Add Section
+
+        </a>
+
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Section</th>
+                    <th>Course Code</th>
+                    <th>Semester</th>
+                    <th>Instructor</th>
+                    <th>Room</th>
+                    <th>Time Slots</th>
+                    <th>Capacity</th>
+                    <th>Enrolled</th>
+                    <th>Available Seats</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for section in sections %}
+
+                <tr>
+
+                    <td>{{ section.sectionNo }}</td>
+
+                    <td>{{ section.courseCode }}</td>
+
+                    <td>{{ section.semesterName }}</td>
+
+                    <td>{{ section.instructor }}</td>
+
+                    <td>{{ section.room or '-' }}</td>
+
+                    <td>
+
+                        {% for slot in slots.get(section.sectionNo, []) %}
+
+                        <div class="slot">
+
+                            {{ slot.dayOfWeek }}
+
+                            {{ slot.startTime.strftime('%H:%M') }}
+
+                            –
+
+                            {{ slot.endTime.strftime('%H:%M') }}
+
+                        </div>
 
                         {% else %}
 
-                        <tr>
-                            <td colspan="5">
-                                No courses found.
-                            </td>
-                        </tr>
+                            -
 
                         {% endfor %}
 
-                    </tbody>
+                    </td>
 
-                </table>
+                    <td>{{ section.capacity }}</td>
 
-            </div>
+                    <td>{{ section.enrolledCount }}</td>
 
-        </div>
+                    <td>{{ section.availableSeats }}</td>
 
-        <!-- Sections Table -->
+                    <td>
 
-        <div class="admin-card">
+                        <span class="{{ 'available' if section.SectionStatus == 'Active' else 'archived' }}">
 
-            <h3>Manage Sections</h3>
+                            {{ section.SectionStatus }}
 
-            <div class="table-container">
+                        </span>
 
-                <table>
+                    </td>
 
-                    <thead>
+                    <td>
 
-                        <tr>
-                            <th>Section</th>
-                            <th>Course Code</th>
-                            <th>Semester</th>
-                            <th>Instructor</th>
-                            <th>Room</th>
-                            <th>Capacity</th>
-                            <th>Enrolled</th>
-                            <th>Available Seats</th>
-                            <th>Status</th>
-                        </tr>
+                        <div class="action-buttons">
 
-                    </thead>
+                            {% if section.SectionStatus == 'Active' %}
 
-                    <tbody>
+                            <a class="edit-button"
+                               href="{{ url_for('admin_course.section_form', section_no=section.sectionNo) }}">
 
-                        {% for section in sections %}
+                                Edit
 
-                        <tr>
+                            </a>
 
-                            <td>{{ section.sectionNo }}</td>
+                            <a class="archive-button"
+                               href="{{ url_for('admin_course.archive_section_action', section_no=section.sectionNo) }}">
 
-                            <td>{{ section.courseCode }}</td>
+                                Archive
 
-                            <td>{{ section.semesterName }}</td>
+                            </a>
 
-                            <td>{{ section.instructor }}</td>
+                            {% else %}
 
-                            <td>{{ section.room or "-" }}</td>
+                            <span>—</span>
 
-                            <td>{{ section.capacity }}</td>
+                            {% endif %}
 
-                            <td>{{ section.enrolledCount }}</td>
+                        </div>
 
-                            <td>{{ section.availableSeats }}</td>
+                    </td>
 
-                            <td>
+                </tr>
 
-                                {% if section.SectionStatus == "Active" %}
+                {% else %}
 
-                                <span class="available">
-                                    Active
-                                </span>
+                <tr>
 
-                                {% else %}
+                    <td colspan="11">
+                        No sections found.
+                    </td>
 
-                                <span class="archived">
-                                    Archived
-                                </span>
+                </tr>
 
-                                {% endif %}
+                {% endfor %}
 
-                            </td>
+            </tbody>
 
-                        </tr>
+        </table>
 
-                        {% else %}
+    </div>
 
-                        <tr>
-                            <td colspan="9">
-                                No sections found.
-                            </td>
-                        </tr>
+</div>
 
-                        {% endfor %}
 
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
-    </main>
-
-</body>
-
-</html>
+{% endblock %}

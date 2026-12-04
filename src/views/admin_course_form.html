@@ -1,123 +1,141 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'admin_base.html' %}
 
-<head>
 
-    <meta charset="UTF-8">
+{% block title %}
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    {{ 'Edit Course' if course else 'Add Course' }}
 
-    <title>Add Course | CourseCompass</title>
+{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/catalog.css') }}">
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/admin_courses.css') }}">
+{% block content %}
 
-</head>
+<a href="{{ url_for('admin_course.manage_courses') }}"
+   class="back-button">
 
-<body>
+    Back to Management
 
-    <header>
+</a>
 
-        <h1>CourseCompass | Admin</h1>
 
-        <nav>
-            <a href="/">Home</a>
-            <a href="/admin/courses">Manage Courses</a>
-        </nav>
+<h2>
 
-    </header>
+    {{ 'Edit Course' if course else 'Add New Course' }}
 
-    <main>
+</h2>
 
-        <a href="/admin/courses" class="back-button">
-            Back to Management
-        </a>
 
-        <h2>Add New Course</h2>
+<div class="admin-card">
 
-        <div class="admin-card">
+    {% if error %}
 
-            {% if error %}
+        <p class="error-message" role="alert">
 
-            <p class="error-message">
-                {{ error }}
-            </p>
+            {{ error }}
 
-            {% endif %}
+        </p>
 
-            <form method="POST" class="admin-form">
+    {% endif %}
 
-                <input type="hidden"
-                       name="csrf_token"
-                       value="{{ csrf_token }}">
 
-                <label>Course Code</label>
+    <form method="POST" class="admin-form">
 
-                <input type="text"
-                       name="code"
-                       placeholder="Example: CSAI301"
-                       value="{{ request.form.get('code', '') }}"
-                       maxlength="100"
-                       required>
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
 
-                <label>Course Title</label>
 
-                <input type="text"
-                       name="title"
-                       placeholder="Enter course title"
-                       value="{{ request.form.get('title', '') }}"
-                       maxlength="100"
-                       required>
+        <label for="code">
+            Course Code
+        </label>
 
-                <label>Department</label>
+        <input id="code"
+               name="code"
+               type="text"
+               value="{{ course.code if course else request.form.get('code', '') }}"
+               maxlength="100"
 
-                <input type="text"
-                       name="department"
-                       placeholder="Example: CSAI"
-                       value="{{ request.form.get('department', '') }}"
-                       maxlength="100"
-                       required>
+               {% if course %}
 
-                <label>Credit Hours</label>
+                   readonly
 
-                <input type="number"
-                       name="credits"
-                       min="1"
-                       max="2147483647"
-                       value="{{ request.form.get('credits', '3') }}"
-                       required>
+               {% else %}
 
-                <label>Description</label>
+                   pattern="[A-Za-z0-9][A-Za-z0-9\-]*"
 
-                <textarea name="description"
-                          rows="5"
-                          maxlength="500"
-                          placeholder="Enter course description">{{ request.form.get('description', '') }}</textarea>
+               {% endif %}
 
-                <div class="form-actions">
+               required>
 
-                    <button type="submit"
-                            class="primary-button">
-                        Save Course
-                    </button>
 
-                    <a href="/admin/courses"
-                       class="back-button">
-                        Cancel
-                    </a>
+        <label for="title">
+            Course Title
+        </label>
 
-                </div>
+        <input id="title"
+               type="text"
+               name="title"
+               value="{{ request.form.get('title', course.title if course else '') }}"
+               maxlength="100"
+               required>
 
-            </form>
+
+        <label for="department">
+            Department
+        </label>
+
+        <input id="department"
+               type="text"
+               name="department"
+               value="{{ request.form.get('department', course.department if course else '') }}"
+               maxlength="100"
+               required>
+
+
+        <label for="credits">
+            Credit Hours
+        </label>
+
+        <input id="credits"
+               type="number"
+               name="credits"
+               min="1"
+               max="2147483647"
+               value="{{ request.form.get('credits', course.creditHours if course else 3) }}"
+               required>
+
+
+        <label for="description">
+            Description
+        </label>
+
+        <textarea id="description"
+                  name="description"
+                  maxlength="500"
+                  rows="5">{{ request.form.get('description', (course.description or '') if course else '') }}</textarea>
+
+
+        <div class="form-actions">
+
+            <button class="primary-button"
+                    type="submit">
+
+                {{ 'Save Changes' if course else 'Save Course' }}
+
+            </button>
+
+            <a class="back-button"
+               href="{{ url_for('admin_course.manage_courses') }}">
+
+                Cancel
+
+            </a>
 
         </div>
 
-    </main>
+    </form>
 
-</body>
+</div>
 
-</html>
+
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'admin_base.html' %}
+
+
+{% block title %}
+
+    Archive {{ kind | title }}
+
+{% endblock %}
+
+
+{% block content %}
+
+<h2>
+
+    Archive {{ kind | title }}
+
+</h2>
+
+
+<div class="admin-card">
+
+    {% if error %}
+
+        <p class="error-message" role="alert">
+
+            {{ error }}
+
+        </p>
+
+    {% endif %}
+
+
+    <h3>{{ name }}</h3>
+
+
+    <p>
+
+        Archiving hides this {{ kind }}
+        from new catalog offerings.
+
+        Its database record and existing
+        enrollment records are retained.
+
+    </p>
+
+
+    <form method="POST" class="form-actions">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+
+        <button class="archive-button"
+                type="submit">
+
+            Confirm Archive
+
+        </button>
+
+
+        <a class="back-button"
+           href="{{ url_for('admin_course.manage_courses') }}">
+
+            Cancel
+
+        </a>
+
+    </form>
+
+</div>
+
+
+{% endblock %}
