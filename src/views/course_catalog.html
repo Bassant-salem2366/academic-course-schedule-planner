@@ -97,7 +97,16 @@
 
                         <td>{{ course.code }}</td>
 
-                        <td>{{ course.title }}</td>
+                        <td>
+
+    <a class="course-link"
+       href="{{ url_for('course.details', code=course.code) }}">
+
+        {{ course.title }}
+
+    </a>
+
+</td>
 
                         <td>{{ course.department }}</td>
 

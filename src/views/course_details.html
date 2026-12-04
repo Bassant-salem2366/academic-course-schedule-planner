@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Course Details | CourseCompass</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/catalog.css') }}">
+
+</head>
+
+<body>
+
+    <header>
+
+        <h1>CourseCompass</h1>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/courses">Course Catalog</a>
+        </nav>
+
+    </header>
+
+    <main>
+
+        <a href="/courses" class="back-button">
+            Back to Course Catalog
+        </a>
+
+        <h2>{{ course.title }}</h2>
+
+        <!-- Course Information -->
+
+        <div class="details-card">
+
+            <h3>Course Information</h3>
+
+            <p>
+                <strong>Course Code:</strong>
+                {{ course.code }}
+            </p>
+
+            <p>
+                <strong>Department:</strong>
+                {{ course.department }}
+            </p>
+
+            <p>
+                <strong>Credit Hours:</strong>
+                {{ course.creditHours }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {{ course.CourseStatus }}
+            </p>
+
+            <h3>Description</h3>
+
+            <p>
+                {{ course.description or "No description available." }}
+            </p>
+
+        </div>
+
+        <!-- Prerequisites -->
+
+        <div class="details-card">
+
+            <h3>Prerequisites and Corequisites</h3>
+
+            {% if prerequisites %}
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Title</th>
+                            <th>Rule Type</th>
+                            <th>Minimum Grade</th>
+                            <th>Rule Group</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for rule in prerequisites %}
+
+                        <tr>
+
+                            <td>{{ rule.requiredCourseCode }}</td>
+
+                            <td>{{ rule.title }}</td>
+
+                            <td>{{ rule.ruleType }}</td>
+
+                            <td>{{ rule.minimumGrade or "-" }}</td>
+
+                            <td>{{ rule.groupNo }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <p>No prerequisites or corequisites required.</p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Course Sections -->
+
+        <div class="details-card">
+
+            <h3>Course Sections</h3>
+
+            {% if course.CourseStatus == "Archived" %}
+
+            <p class="full">
+                This course has been archived.
+            </p>
+
+            {% elif sections %}
+
+            <div class="semester">
+                Semester: {{ semester }}
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Section</th>
+                            <th>Instructor</th>
+                            <th>Room</th>
+                            <th>Day</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Capacity</th>
+                            <th>Available Seats</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for section in sections %}
+
+                        <tr>
+
+                            <td>{{ section.sectionNo }}</td>
+
+                            <td>{{ section.instructor }}</td>
+
+                            <td>{{ section.room or "-" }}</td>
+
+                            <td>{{ section.dayOfWeek or "-" }}</td>
+
+                            <td>
+                                {{ section.startTime.strftime('%H:%M')
+                                   if section.startTime else "-" }}
+                            </td>
+
+                            <td>
+                                {{ section.endTime.strftime('%H:%M')
+                                   if section.endTime else "-" }}
+                            </td>
+
+                            <td>{{ section.capacity }}</td>
+
+                            <td>{{ section.availableSeats }}</td>
+
+                            <td>
+
+                                {% if section.availableSeats > 0 %}
+
+                                <span class="available">
+                                    Available
+                                </span>
+
+                                {% else %}
+
+                                <span class="full">
+                                    Full
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <p>No sections available.</p>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

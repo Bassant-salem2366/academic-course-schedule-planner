@@ -145,3 +145,45 @@ tbody tr:hover {
     padding: 25px;
     border-radius: 8px;
 }
+/* Course Details Page */
+
+.details-card {
+    background-color: white;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+.details-card h3 {
+    color: #142d4e;
+    margin-top: 0;
+    font-size: 22px;
+}
+
+.details-card p {
+    line-height: 1.7;
+}
+
+.course-link {
+    color: #142d4e;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.course-link:hover {
+    text-decoration: underline;
+}
+
+.back-button {
+    display: inline-block;
+    background-color: #e2e8f0;
+    color: #142d4e;
+    padding: 12px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.back-button:hover {
+    background-color: #cbd5e1;
+}
