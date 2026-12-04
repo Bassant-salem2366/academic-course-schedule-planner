@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schedule &amp; Registration — TimetableView</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='TimetableView.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <h1>Schedule Draft &amp; Registration</h1>
+        <p class="subtitle">Student ID: <strong>{{ draft.student_id }}</strong></p>
+      </div>
+      <div class="credit-badge">
+        <span>Credits: <strong>{{ credit_status.total_credits }}</strong></span>
+        {% if policy %}
+          <small>(Allowed: {{ policy.min_credits }}–{{ policy.max_credits }})</small>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if message %}
+      <div class="alert {{ 'alert-success' if message_ok else 'alert-error' }}">
+        {{ message }}
+      </div>
+    {% endif %}
+
+    {% if policy and not credit_status.valid %}
+      <div class="alert alert-error">
+        <strong>Credit Limit Warning (FR-12):</strong> {{ credit_status.message }}
+      </div>
+    {% endif %}
+
+    {% if conflicts %}
+      <section class="panel conflict-panel">
+        <h2>Time Conflicts Detected (FR-09)</h2>
+        <ul>
+          {% for c in conflicts %}
+            <li>{{ c }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    <section class="panel">
+      <div class="panel-top">
+        <h2>Draft Courses</h2>
+        <form method="POST" action="{{ url_for('register_route') }}">
+          <button type="submit" class="btn btn-primary" {% if not draft.sections %}disabled{% endif %}>
+            Register Schedule (Atomic)
+          </button>
+        </form>
+      </div>
+
+      {% if draft.sections %}
+        <table class="timetable-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Course</th>
+              <th>Section</th>
+              <th>Day</th>
+              <th>Time</th>
+              <th>Credits</th>
+              <th>Seats</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sec in draft.sections %}
+              <tr>
+                <td>{{ sec.course_code }}</td>
+                <td>{{ sec.course_name }}</td>
+                <td>{{ sec.section_id }}</td>
+                <td>{{ sec.day }}</td>
+                <td>{{ sec.start_time }} – {{ sec.end_time }}</td>
+                <td>{{ sec.credits }}</td>
+                <td>{{ sec.enrolled_count }} / {{ sec.capacity }}</td>
+                <td>
+                  <form method="POST" action="{{ url_for('remove_draft_course', section_id=sec.section_id) }}">
+                    <button type="submit" class="btn btn-danger">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty-state">Your schedule draft is currently empty.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Confirmed Enrollments</h2>
+      {% if enrollments %}
+        <ul class="enrollment-list">
+          {% for enr in enrollments %}
+            <li>
+              <span>Section <strong>{{ enr.section_id }}</strong> ({{ enr.credits }} cr)</span>
+              <span class="status-pill">{{ enr.status }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty-state">No confirmed enrollments yet.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
