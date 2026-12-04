@@ -61,6 +61,7 @@ def get_catalog(search=""):
 
         return semester.name, courses
 
+
 def get_course_details(code):
 
     from src.models.database import get_connection
@@ -105,14 +106,14 @@ def get_course_details(code):
 
         prerequisites = cursor.fetchall()
 
-        # Get current or next semester
+        # Get the upcoming semester
 
         cursor.execute("""
             SELECT TOP 1 semesterID, name
 
             FROM dbo.Semester
 
-            WHERE endDate >= CAST(GETDATE() AS DATE)
+            WHERE startDate >= CAST(GETDATE() AS DATE)
 
             ORDER BY startDate, semesterID
         """)
