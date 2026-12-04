@@ -3,15 +3,11 @@ import unittest
 import uuid
 
 from contextlib import closing
-from unittest.mock import patch
 
 from src.app import app
 from src.models.database import get_connection
 from src.models import admin_course as model
 
-from src.controllers.admin_course_controller import (
-    test_csrf_token
-)
 
 
 @unittest.skipUnless(
@@ -23,15 +19,16 @@ class AdminCourseTests(unittest.TestCase):
 
     def setUp(self):
 
-        environment = patch.dict(
-            os.environ,
-            {'COURSECOMPASS_ADMIN_TEST': '1'}
-        )
-
-        environment.start()
-        self.addCleanup(environment.stop)
-
         self.client = app.test_client()
+
+        with self.client.session_transaction() as session:
+            session["role"] = "Administrator"
+
+        response = self.client.get('/admin/courses/add')
+        self.assertEqual(response.status_code, 200)
+
+        with self.client.session_transaction() as session:
+            self.csrf_token = session['admin_csrf']
 
         self.code = (
             'TEST' + uuid.uuid4().hex[:12].upper()
@@ -67,7 +64,7 @@ class AdminCourseTests(unittest.TestCase):
     def course_data(self):
 
         return {
-            'csrf_token': test_csrf_token,
+            'csrf_token': self.csrf_token,
             'code': self.code,
             'title': 'Automated Test Course',
             'department': 'CSAI',
@@ -199,7 +196,7 @@ class AdminCourseTests(unittest.TestCase):
         response = self.client.post(
             f'/admin/courses/{self.code}/archive',
             data={
-                'csrf_token': test_csrf_token
+                'csrf_token': self.csrf_token
             }
         )
 
@@ -216,16 +213,14 @@ class AdminCourseTests(unittest.TestCase):
 
     def test_admin_access_denied(self):
 
-        with patch.dict(
-            os.environ,
-            {'COURSECOMPASS_ADMIN_TEST': '0'}
-        ):
+        with self.client.session_transaction() as session:
+            session["role"] = "Student"
 
-            response = self.client.get(
-                '/admin/courses'
-            )
+        response = self.client.get(
+            '/admin/courses'
+        )
 
-            self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 403)
 
     def test_invalid_csrf_token(self):
 

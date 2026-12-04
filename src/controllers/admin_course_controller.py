@@ -17,7 +17,6 @@ admin_course_bp = Blueprint(
     url_prefix='/admin'
 )
 
-test_csrf_token = secrets.token_urlsafe(32)
 
 DAYS = (
     'Sunday',
@@ -30,7 +29,7 @@ DAYS = (
 )
 
 
-# Temporary Admin Authorization
+# Admin Authorization
 
 @admin_course_bp.before_request
 def check_admin():
@@ -41,13 +40,16 @@ def check_admin():
     if request.method == 'POST':
 
         token = request.form.get('csrf_token', '')
+        saved_token = session.get('admin_csrf', '')
 
-        if not secrets.compare_digest(
+        if not saved_token or not secrets.compare_digest(
             token.encode('utf-8'),
-            test_csrf_token.encode('utf-8')
+            saved_token.encode('utf-8')
         ):
-
             abort(403)
+
+    elif 'admin_csrf' not in session:
+        session['admin_csrf'] = secrets.token_urlsafe(32)
 
 
 # Validate numeric values
@@ -304,7 +306,7 @@ def manage_courses():
         courses=model.get_all_courses(),
         sections=sections,
         slots=slots,
-        csrf_token=test_csrf_token,
+        csrf_token=session['admin_csrf'],
         message=request.args.get('message', '')
     )
 
@@ -368,7 +370,7 @@ def course_form(code=None):
         'admin_course_form.html',
         course=course,
         error=error,
-        csrf_token=test_csrf_token
+        csrf_token=session['admin_csrf']
     )
 
 
@@ -415,7 +417,7 @@ def archive_course_action(code):
         name=course.code + ' — ' + course.title,
         kind='course',
         error=error,
-        csrf_token=test_csrf_token
+        csrf_token=session['admin_csrf']
     )
 
 
@@ -501,7 +503,7 @@ def section_form(section_no=None):
         courses=courses,
         semesters=model.get_semesters(),
         error=error,
-        csrf_token=test_csrf_token
+        csrf_token=session['admin_csrf']
     )
 
 
@@ -551,5 +553,5 @@ def archive_section_action(section_no):
         ),
         kind='section',
         error=error,
-        csrf_token=test_csrf_token
+        csrf_token=session['admin_csrf']
     )

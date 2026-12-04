@@ -4,7 +4,6 @@ import secrets
 import unittest
 
 from contextlib import closing
-from unittest.mock import patch
 
 from src.app import app
 
@@ -12,9 +11,6 @@ from src.models.database import get_connection
 from src.models import admin_course as model
 from src.models.course import get_catalog
 
-from src.controllers.admin_course_controller import (
-    test_csrf_token
-)
 
 
 @unittest.skipUnless(
@@ -26,15 +22,16 @@ class AdminSectionTests(unittest.TestCase):
 
     def setUp(self):
 
-        environment = patch.dict(
-            os.environ,
-            {'COURSECOMPASS_ADMIN_TEST': '1'}
-        )
-
-        environment.start()
-        self.addCleanup(environment.stop)
-
         self.client = app.test_client()
+
+        with self.client.session_transaction() as session:
+            session["role"] = "Administrator"
+
+        response = self.client.get('/admin/courses/add')
+        self.assertEqual(response.status_code, 200)
+
+        with self.client.session_transaction() as session:
+            self.csrf_token = session['admin_csrf']
 
         self.code = (
             'TEST' + uuid.uuid4().hex[:12].upper()
@@ -151,7 +148,7 @@ class AdminSectionTests(unittest.TestCase):
     def section_data(self):
 
         return {
-            'csrf_token': test_csrf_token,
+            'csrf_token': self.csrf_token,
             'section_no': str(self.section_no),
             'course_code': self.code,
             'semester_id': str(self.semester_id),
@@ -428,7 +425,7 @@ class AdminSectionTests(unittest.TestCase):
         response = self.client.post(
             f'/admin/sections/{self.section_no}/archive',
             data={
-                'csrf_token': test_csrf_token
+                'csrf_token': self.csrf_token
             }
         )
 
@@ -470,7 +467,7 @@ class AdminSectionTests(unittest.TestCase):
         response = self.client.post(
             f'/admin/courses/{self.code}/archive',
             data={
-                'csrf_token': test_csrf_token
+                'csrf_token': self.csrf_token
             }
         )
 
