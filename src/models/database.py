@@ -6,9 +6,9 @@ def get_connection():
 
     connection_string = os.getenv(
         "COURSECOMPASS_DB_CONNECTION",
-        r"DRIVER={ODBC Driver 18 for SQL Server};"
+        r"DRIVER={ODBC Driver 17 for SQL Server};"
         r"SERVER=(localdb)\MSSQLLocalDB;"
-        r"DATABASE=CourseCompass;"
+        r"DATABASE=CourseCompassDB;"
         r"Trusted_Connection=yes;"
         r"Encrypt=no;"
     )

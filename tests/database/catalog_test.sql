@@ -1,4 +1,4 @@
-USE CourseCompass;
+USE CourseCompassDB;
 GO
 
 -- 9. Verify Sample Data

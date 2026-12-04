@@ -26,8 +26,7 @@ def login():
 def student_dashboard():
     if session.get("role") != "Student":
         return redirect(url_for("auth.login"))
-    return f"Welcome Student: {session.get('fullName')} | <a href='/student/profile'>Profile & Record</a> | <a href='/student/gpa'>GPA Calculator</a> | <a href='/courses'>Course Catalog</a> | <a href='/logout'>Logout</a>"
-
+    return f"Welcome Student: {session.get('fullName')} | <a href='/student/profile'>Profile & Record</a> | <a href='/student/gpa'>GPA Calculator</a> | <a href='/courses'>Course Catalog</a> | <a href='/student/timetable'>Timetable & Registration</a> | <a href='/logout'>Logout</a>"
 
 @auth_bp.route("/admin/dashboard")
 def admin_dashboard():

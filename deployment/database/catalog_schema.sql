@@ -4,11 +4,11 @@
 
 -- 1. Create Database
 
-IF DB_ID('CourseCompass') IS NULL
-    CREATE DATABASE CourseCompass;
+IF DB_ID('CourseCompassDB') IS NULL
+    CREATE DATABASE CourseCompassDB;
 GO
 
-USE CourseCompass;
+USE CourseCompassDB;
 GO
 
 
