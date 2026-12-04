@@ -4,6 +4,7 @@ import secrets
 from datetime import timedelta
 from flask import Flask
 from jinja2 import ChoiceLoader, FileSystemLoader
+from controllers.timetable_controller import timetable_bp
 
 SRC_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(SRC_DIR)
@@ -41,6 +42,7 @@ app.register_blueprint(admin_course_bp)
 app.register_blueprint(profile_bp)
 app.register_blueprint(gpa_bp)
 app.register_blueprint(admin_user_bp)
+app.register_blueprint(timetable_bp)
 
 if __name__ == "__main__":
     app.run(debug=True)

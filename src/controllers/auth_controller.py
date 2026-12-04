@@ -21,16 +21,21 @@ def login():
             return redirect(url_for("auth.student_dashboard"))
     return render_template("login.html", error=error)
 
+
 @auth_bp.route("/student/dashboard")
 def student_dashboard():
     if session.get("role") != "Student":
         return redirect(url_for("auth.login"))
-    return f"Welcome Student: {session.get('fullName')} | <a href='/student/profile'>Profile & Record</a> | <a href='/student/gpa'>GPA Calculator</a> | <a href='/logout'>Logout</a>"
+    return f"Welcome Student: {session.get('fullName')} | <a href='/student/profile'>Profile & Record</a> | <a href='/student/gpa'>GPA Calculator</a> | <a href='/courses'>Course Catalog</a> | <a href='/logout'>Logout</a>"
+
+
 @auth_bp.route("/admin/dashboard")
 def admin_dashboard():
     if session.get("role") != "Administrator":
         return redirect(url_for("auth.login"))
-    return f"Welcome Admin: {session.get('fullName')} | <a href='/admin/users'>Manage Users</a> | <a href='/logout'>Logout</a>"
+    return f"Welcome Admin: {session.get('fullName')} | <a href='/admin/users'>Manage Users</a> | <a href='/admin/courses'>Manage Courses & Sections</a> | <a href='/logout'>Logout</a>"
+
+
 @auth_bp.route("/logout")
 def logout():
     session.clear()

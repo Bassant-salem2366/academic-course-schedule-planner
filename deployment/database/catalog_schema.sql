@@ -1,7 +1,6 @@
--- ==========================================
--- CourseCompass Database
+
 -- Course Catalog & Admin Course Management
--- ==========================================
+
 
 -- 1. Create Database
 
@@ -13,9 +12,9 @@ USE CourseCompass;
 GO
 
 
--- ==========================================
+
 -- 2. Course Table
--- ==========================================
+
 
 IF OBJECT_ID('dbo.Course', 'U') IS NULL
 BEGIN
@@ -41,9 +40,9 @@ END;
 GO
 
 
--- ==========================================
+
 -- 3. Semester Table
--- ==========================================
+
 
 IF OBJECT_ID('dbo.Semester', 'U') IS NULL
 BEGIN
@@ -69,9 +68,9 @@ END;
 GO
 
 
--- ==========================================
+
 -- 4. Section Table
--- ==========================================
+
 
 IF OBJECT_ID('dbo.Section', 'U') IS NULL
 BEGIN
@@ -113,9 +112,9 @@ END;
 GO
 
 
--- ==========================================
+
 -- 5. TimeSlot Table
--- ==========================================
+
 
 IF OBJECT_ID('dbo.TimeSlot', 'U') IS NULL
 BEGIN
@@ -153,9 +152,8 @@ END;
 GO
 
 
--- ==========================================
+
 -- 6. PrerequisiteRule Table
--- ==========================================
 
 IF OBJECT_ID('dbo.PrerequisiteRule', 'U') IS NULL
 BEGIN
@@ -201,9 +199,9 @@ END;
 GO
 
 
--- ==========================================
+
 -- 7. Verify Database Tables
--- ==========================================
+
 
 SELECT DB_NAME() AS CurrentDatabase;
 
@@ -212,4 +210,4 @@ FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_TYPE = 'BASE TABLE'
 ORDER BY TABLE_NAME;
 GO
--- ==========================================
+

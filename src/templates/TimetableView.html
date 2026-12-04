@@ -47,7 +47,8 @@
     <section class="panel">
       <div class="panel-top">
         <h2>Draft Courses</h2>
-        <form method="POST" action="{{ url_for('register_route') }}">
+        <form method="POST" action="{{ url_for('timetable.register_route') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <button type="submit" class="btn btn-primary" {% if not draft.sections %}disabled{% endif %}>
             Register Schedule (Atomic)
           </button>
@@ -79,7 +80,8 @@
                 <td>{{ sec.credits }}</td>
                 <td>{{ sec.enrolled_count }} / {{ sec.capacity }}</td>
                 <td>
-                  <form method="POST" action="{{ url_for('remove_draft_course', section_id=sec.section_id) }}">
+                  <form method="POST" action="{{ url_for('timetable.remove_draft_course', section_id=sec.section_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button type="submit" class="btn btn-danger">Remove</button>
                   </form>
                 </td>
