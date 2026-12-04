@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CourseCompass - GPA Calculator</title>
+</head>
+<body>
+  <nav>
+    <a href="/student/dashboard">Dashboard</a> |
+    <a href="/student/profile">Profile & Record</a> |
+    <a href="/student/gpa">GPA Calculator</a> |
+    <a href="/logout">Logout</a>
+  </nav>
+  <hr>
+
+  <h2>GPA Calculator (4.0 Scale)</h2>
+  {% if summary.cumulative_gpa is not none %}
+    <p><strong>Cumulative GPA:</strong> {{ summary.cumulative_gpa }} ({{ summary.total_credits }} graded credits)</p>
+  {% else %}
+    <p>GPA cannot yet be calculated (no graded credits).</p>
+  {% endif %}
+
+  <h3>Semester GPA Breakdown</h3>
+  <table border="1" cellpadding="6">
+    <tr><th>Semester</th><th>Graded Credits</th><th>Semester GPA</th></tr>
+    {% for s in summary.semesters %}
+    <tr>
+      <td>{{ s.semester }}</td>
+      <td>{{ s.credits }}</td>
+      <td>{{ s.gpa }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h3>Estimate Cumulative GPA with Expected Grades</h3>
+  <form method="POST">
+    {% for i in range(3) %}
+      <div>
+        Course {{ i + 1 }} Credits:
+        <input type="number" name="exp_credits" min="1" max="6" placeholder="e.g. 3">
+        Expected Grade:
+        <select name="exp_grade">
+          <option value="">-- Skip --</option>
+          {% for g in grades %}
+            <option value="{{ g }}">{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div><br>
+    {% endfor %}
+    <button type="submit">Calculate Projected GPA</button>
+  </form>
+
+  {% if summary.projected_gpa is not none %}
+    <p style="color: green;"><strong>Projected Cumulative GPA:</strong> {{ summary.projected_gpa }}</p>
+  {% endif %}
+</body>
+</html>

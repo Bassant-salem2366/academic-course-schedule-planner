@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CourseCompass - Student Profile</title>
+</head>
+<body>
+  <nav>
+    <a href="/student/dashboard">Dashboard</a> |
+    <a href="/student/profile">Profile & Academic Record</a> |
+    <a href="/logout">Logout</a>
+  </nav>
+  <hr>
+
+  <h2>Student Profile</h2>
+  {% if message %}<p style="color: green;">{{ message }}</p>{% endif %}
+  {% if error %}<p style="color: red;">{{ error }}</p>{% endif %}
+
+  <p><strong>Student ID:</strong> {{ student.studentNO }} | <strong>Program:</strong> {{ student.programName }} ({{ student.earnedCredits }} / {{ student.requiredCredits }} credits)</p>
+
+  <form method="POST">
+    <input type="hidden" name="action" value="update_profile">
+    <label>Full Name:</label>
+    <input type="text" name="fullName" value="{{ student.fullName }}" required>
+    <label>Level:</label>
+    <input type="number" name="level" min="1" max="5" value="{{ student.level }}" required>
+    <button type="submit">Save Profile</button>
+  </form>
+
+  <h3>Add Completed Course</h3>
+  <form method="POST">
+    <input type="hidden" name="action" value="add_course">
+    <input type="text" name="courseCode" placeholder="e.g. CSAI101" required>
+    <input type="number" name="creditHours" min="1" max="6" placeholder="Credits" required>
+    <select name="grade" required>
+      {% for g in grades %}
+        <option value="{{ g }}">{{ g }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="semester" placeholder="e.g. Fall 2025" required>
+    <button type="submit">Add Course</button>
+  </form>
+
+  <h3>Academic Record</h3>
+  <table border="1" cellpadding="6">
+    <tr><th>Course</th><th>Credits</th><th>Grade</th><th>Semester</th><th>Status</th></tr>
+    {% for c in courses %}
+    <tr>
+      <td>{{ c.courseCode }}</td>
+      <td>{{ c.creditHours }}</td>
+      <td>{{ c.grade }}</td>
+      <td>{{ c.semester }}</td>
+      <td>{{ "Active (Counts)" if c.isLatest else "Superseded Repeat" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
