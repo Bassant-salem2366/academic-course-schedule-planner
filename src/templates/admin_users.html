@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CourseCompass - User Management</title>
+</head>
+<body>
+  <nav>
+    <a href="/admin/dashboard">Admin Dashboard</a> |
+    <a href="/admin/users">Manage Users</a> |
+    <a href="/logout">Logout</a>
+  </nav>
+  <hr>
+
+  <h2>Admin: User Management</h2>
+  {% if message %}<p style="color: green;">{{ message }}</p>{% endif %}
+  {% if error %}<p style="color: red;">{{ error }}</p>{% endif %}
+
+  <form method="GET" action="/admin/users">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by name, email, or ID">
+    <button type="submit">Search</button>
+    <a href="/admin/users">Reset</a>
+  </form><br>
+
+  {% if not users %}
+    <p>No users found.</p>
+  {% else %}
+  <table border="1" cellpadding="6">
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.userID }}</td>
+      <td>{{ u.fullName }}</td>
+      <td>{{ u.universityEmail }}</td>
+      <td>{{ u.role }}</td>
+      <td>{{ u.accountStatus }}</td>
+      <td>
+        <form method="POST" style="display:inline;">
+          <input type="hidden" name="userID" value="{{ u.userID }}">
+          <input type="hidden" name="action" value="toggle_status">
+          {% if u.accountStatus == 'Active' %}
+            <input type="hidden" name="newStatus" value="Deactivated">
+            <button type="submit">Deactivate</button>
+          {% else %}
+            <input type="hidden" name="newStatus" value="Active">
+            <button type="submit">Activate</button>
+          {% endif %}
+        </form>
+        <form method="POST" style="display:inline;">
+          <input type="hidden" name="userID" value="{{ u.userID }}">
+          <input type="hidden" name="action" value="change_role">
+          <input type="hidden" name="newRole" value="{{ 'Student' if u.role == 'Administrator' else 'Administrator' }}">
+          <button type="submit">Make {{ 'Student' if u.role == 'Administrator' else 'Admin' }}</button>
+        </form>
+        <form method="POST" style="display:inline;">
+          <input type="hidden" name="userID" value="{{ u.userID }}">
+          <input type="hidden" name="action" value="reset_password">
+          <button type="submit">Reset Password</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</body>
+</html>
