@@ -1,3 +1,6 @@
+USE CourseCompassDB;
+GO
+
 INSERT INTO dbo.RegistrationPolicy (MinCredits, MaxCredits)
 VALUES (3, 18);
 
@@ -10,12 +13,12 @@ VALUES
     ('SEC-103', 'PHYS202', 'Optics & Thermal Physics', 4, 'Tuesday', '12:00', '13:30', 20, 2);
 
 INSERT INTO dbo.ScheduleDrafts (StudentId)
-VALUES ('202507049');
+VALUES ('202507049'), ('202507533');
 
 INSERT INTO dbo.ScheduleDraftItems (DraftId, SectionId)
-SELECT DraftId, 'SEC-101' FROM dbo.ScheduleDrafts WHERE StudentId = '202507049'
+SELECT DraftId, 'SEC-101' FROM dbo.ScheduleDrafts WHERE StudentId IN ('202507049', '202507533')
 UNION ALL
-SELECT DraftId, 'SEC-102' FROM dbo.ScheduleDrafts WHERE StudentId = '202507049'
+SELECT DraftId, 'SEC-102' FROM dbo.ScheduleDrafts WHERE StudentId IN ('202507049', '202507533')
 UNION ALL
-SELECT DraftId, 'SEC-103' FROM dbo.ScheduleDrafts WHERE StudentId = '202507049';
+SELECT DraftId, 'SEC-103' FROM dbo.ScheduleDrafts WHERE StudentId IN ('202507049', '202507533');
 GO

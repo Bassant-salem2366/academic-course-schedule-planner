@@ -3,7 +3,7 @@ import pyodbc
 
 
 def get_connection():
-    server = os.getenv("DB_SERVER", ".")
+    server = os.getenv("DB_SERVER", r"(localdb)\MSSQLLocalDB")
     database = os.getenv("DB_NAME", "CourseCompassDB")
     driver = os.getenv("DB_DRIVER", "{ODBC Driver 17 for SQL Server}")
 
