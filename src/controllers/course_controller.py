@@ -1,7 +1,14 @@
+
 from flask import Blueprint, render_template, request, abort
+from flask import session, current_app
 
 from src.models.course import get_catalog
 from src.models.course import get_course_details
+
+from models.profile_model import get_student_profile
+from models.profile_model import get_completed_courses
+
+from src.services.prerequisites import check_eligibility
 
 
 course_bp = Blueprint("course", __name__)
@@ -31,10 +38,97 @@ def details(code):
     if course is None:
         abort(404)
 
+    eligibility = None
+    missing_rules = []
+    eligibility_message = "Log in as a student to check eligibility."
+
+    if course.CourseStatus == "Archived":
+
+        eligibility_message = "This course is archived."
+
+    elif session.get("role") == "Student":
+
+        user_id = session.get("userID")
+
+        if user_id is not None:
+
+            try:
+
+                student = get_student_profile(user_id)
+
+                if student is not None:
+
+                    completed_courses = get_completed_courses(
+                        student["studentNO"]
+                    )
+
+                    eligibility, missing_rules = check_eligibility(
+                        prerequisites,
+                        completed_courses
+                    )
+
+                    if eligibility:
+
+                        eligibility_message = (
+                            "You meet the academic requirements."
+                        )
+
+                    else:
+
+                        eligibility_message = (
+                            "Some academic requirements are missing."
+                        )
+
+                        possible_corequisites = []
+
+                        for rule in missing_rules:
+
+                            if rule.ruleType == "Corequisite":
+                                if rule.minimumGrade is None:
+                                    possible_corequisites.append(
+                                        rule.requiredCourseCode
+                                    )
+
+                        possible, _ = check_eligibility(
+                            prerequisites,
+                            completed_courses,
+                            possible_corequisites
+                        )
+
+                        if possible:
+
+                            eligibility = None
+
+                            eligibility_message = (
+                                "Corequisite schedule check is pending."
+                            )
+
+                else:
+
+                    eligibility_message = (
+                        "Student profile is unavailable."
+                    )
+
+            except Exception:
+
+                current_app.logger.exception(
+                    "Could not check course eligibility"
+                )
+
+                eligibility = None
+                missing_rules = []
+
+                eligibility_message = (
+                    "Eligibility check is currently unavailable."
+                )
+
     return render_template(
         "course_details.html",
         course=course,
         prerequisites=prerequisites,
         sections=sections,
-        semester=semester
+        semester=semester,
+        eligibility=eligibility,
+        missing_rules=missing_rules,
+        eligibility_message=eligibility_message
     )
