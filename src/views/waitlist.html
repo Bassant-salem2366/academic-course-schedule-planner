@@ -113,7 +113,7 @@
 
                 <div class="table-container">
 
-                    <table>
+                    <table class="responsive-table">
 
                         <thead>
                             <tr>
@@ -130,11 +130,11 @@
                             {% for item in entries %}
 
                             <tr>
-                                <td>{{ item.courseCode }}</td>
-                                <td>{{ item.title }}</td>
-                                <td>{{ item.sectionNo }}</td>
-                                <td>{{ item.position or "-" }}</td>
-                                <td>{{ item.status }}</td>
+                                <td data-label="Course Code">{{ item.courseCode }}</td>
+                                <td data-label="Course Title">{{ item.title }}</td>
+                                <td data-label="Section">{{ item.sectionNo }}</td>
+                                <td data-label="Queue Position">{{ item.position or "-" }}</td>
+                                <td data-label="Status">{{ item.status }}</td>
                             </tr>
 
                             {% endfor %}

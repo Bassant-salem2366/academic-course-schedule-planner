@@ -20,3 +20,72 @@
 header .shared-nav {
     padding: 0;
 }
+@media screen and (max-width: 700px) {
+
+    header {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    main {
+        padding: 16px;
+    }
+
+    .shared-nav {
+        gap: 10px;
+    }
+
+    .responsive-table,
+    .responsive-table tbody,
+    .responsive-table tr,
+    .responsive-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .responsive-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .responsive-table tr {
+        border: 1px solid #e2e8f0;
+        margin-bottom: 15px;
+        border-radius: 8px;
+    }
+
+    .responsive-table td {
+        padding: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .responsive-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-weight: bold;
+        color: #142d4e;
+        margin-bottom: 5px;
+    }
+
+    .page-header,
+    .panel-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .search-form input {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .enrollment-list li {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+}

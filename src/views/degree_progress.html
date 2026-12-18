@@ -86,7 +86,7 @@
 
             <div class="table-container">
 
-                <table>
+                <table class="responsive-table">
 
                     <thead>
                         <tr>
@@ -104,9 +104,9 @@
 
                         <tr>
 
-                            <td>{{ course.code }}</td>
+                            <td data-label="Course Code">{{ course.code }}</td>
 
-                            <td>
+                            <td data-label="Course Title">
                                 <a class="course-link"
                                    href="{{ url_for('course.details',
                                           code=course.code) }}">
@@ -114,9 +114,9 @@
                                 </a>
                             </td>
 
-                            <td>{{ course.creditHours }}</td>
+                            <td data-label="Credits">{{ course.creditHours }}</td>
 
-                            <td>
+                            <td data-label="Status">
 
                                 {% if course.status == "Completed" %}
 
@@ -142,7 +142,7 @@
 
                             </td>
 
-                            <td>
+                            <td data-label="Requirements">
 
                                 {% if course.missing_rules %}
 

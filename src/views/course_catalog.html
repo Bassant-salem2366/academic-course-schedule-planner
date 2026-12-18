@@ -74,7 +74,7 @@
 
         <div class="table-container">
 
-            <table>
+            <table class="responsive-table">
 
                 <thead>
 
@@ -96,9 +96,9 @@
 
                     <tr>
 
-                        <td>{{ course.code }}</td>
+                        <td data-label="Course Code">{{ course.code }}</td>
 
-                        <td>
+                        <td data-label="Course Title">
 
     <a class="course-link"
        href="{{ url_for('course.details', code=course.code) }}">
@@ -109,15 +109,15 @@
 
 </td>
 
-                        <td>{{ course.department }}</td>
+                        <td data-label="Department">{{ course.department }}</td>
 
-                        <td>{{ course.creditHours }}</td>
+                        <td data-label="Credit Hours">{{ course.creditHours }}</td>
 
-                        <td>{{ course.sectionNo }}</td>
+                        <td data-label="Section">{{ course.sectionNo }}</td>
 
-                        <td>{{ course.availableSeats }}</td>
+                        <td data-label="Available Seats">{{ course.availableSeats }}</td>
 
-                        <td>
+                        <td data-label="Status">
 
                             {% if course.availableSeats > 0 %}
 

@@ -104,7 +104,7 @@
 
             <div class="table-container">
 
-                <table>
+                <table class="responsive-table">
 
                     <thead>
                         <tr>
@@ -125,13 +125,13 @@
                             class="missing-rule"
                             {% endif %}>
 
-                            <td>{{ rule.requiredCourseCode }}</td>
-                            <td>{{ rule.title }}</td>
-                            <td>{{ rule.ruleType }}</td>
-                            <td>{{ rule.minimumGrade or "-" }}</td>
-                            <td>{{ rule.groupNo }}</td>
+                            <td data-label="Course Code">{{ rule.requiredCourseCode }}</td>
+                            <td data-label="Course Title">{{ rule.title }}</td>
+                            <td data-label="Rule Type">{{ rule.ruleType }}</td>
+                            <td data-label="Minimum Grade">{{ rule.minimumGrade or "-" }}</td>
+                            <td data-label="Rule Group">{{ rule.groupNo }}</td>
 
-                            <td>
+                            <td data-label="Status">
 
                                 {% if rule in missing_rules %}
 
@@ -192,7 +192,7 @@
 
             <div class="table-container">
 
-                <table>
+                <table class="responsive-table">
 
                     <thead>
                         <tr>
@@ -214,25 +214,25 @@
 
                         <tr>
 
-                            <td>{{ section.sectionNo }}</td>
-                            <td>{{ section.instructor }}</td>
-                            <td>{{ section.room or "-" }}</td>
-                            <td>{{ section.dayOfWeek or "-" }}</td>
+                            <td data-label="Section">{{ section.sectionNo }}</td>
+                            <td data-label="Instructor">{{ section.instructor }}</td>
+                            <td data-label="Room">{{ section.room or "-" }}</td>
+                            <td data-label="Day">{{ section.dayOfWeek or "-" }}</td>
 
-                            <td>
+                            <td data-label="Start Time">
                                 {{ section.startTime.strftime('%H:%M')
                                    if section.startTime else "-" }}
                             </td>
 
-                            <td>
+                            <td data-label="End Time">
                                 {{ section.endTime.strftime('%H:%M')
                                    if section.endTime else "-" }}
                             </td>
 
-                            <td>{{ section.capacity }}</td>
-                            <td>{{ section.availableSeats }}</td>
+                            <td data-label="Capacity">{{ section.capacity }}</td>
+                            <td data-label="Available Seats">{{ section.availableSeats }}</td>
 
-                            <td>
+                            <td data-label="Status">
 
                                 {% if section.availableSeats > 0 %}
                                     <span class="available">Available</span>

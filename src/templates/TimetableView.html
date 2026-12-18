@@ -165,7 +165,7 @@
 
             </div>
 
-            <table class="timetable-table">
+            <table class="timetable-table responsive-table">
 
                 <thead>
 
@@ -190,23 +190,23 @@
 
                     <tr>
 
-                        <td>{{ sec.course_code }}</td>
+                        <td data-label="Code">{{ sec.course_code }}</td>
 
-                        <td>{{ sec.course_name }}</td>
+                        <td data-label="Course">{{ sec.course_name }}</td>
 
-                        <td>{{ sec.section_id }}</td>
+                        <td data-label="Section">{{ sec.section_id }}</td>
 
-                        <td>{{ sec.day }}</td>
+                        <td data-label="Day">{{ sec.day }}</td>
 
-                        <td>{{ sec.start_time }} – {{ sec.end_time }}</td>
+                        <td data-label="Time">{{ sec.start_time }} – {{ sec.end_time }}</td>
 
-                        <td>{{ sec.credits }}</td>
+                        <td data-label="Credits">{{ sec.credits }}</td>
 
-                        <td>
+                        <td data-label="Seats">
                             {{ sec.enrolled_count }} / {{ sec.capacity }}
                         </td>
 
-                        <td>
+                        <td data-label="Action">
 
                             <form method="POST"
                                   action="{{ url_for('timetable.remove_draft_course',
