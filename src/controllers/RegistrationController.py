@@ -16,11 +16,40 @@ class RegistrationController:
             else ScheduleController(policy=policy)
         )
 
+    @staticmethod
+    def _time_to_minutes(t):
+        if t is None:
+            return None
+        if isinstance(t, str):
+            parts = t.strip().split(":")
+            return int(parts[0]) * 60 + int(parts[1])
+        return t.hour * 60 + t.minute
+
+    def _find_section_conflicts(self, sections):
+        conflicts = []
+        n = len(sections)
+        for i in range(n):
+            a = sections[i]
+            a_start = self._time_to_minutes(a.get("start_time"))
+            a_end = self._time_to_minutes(a.get("end_time"))
+            if not a.get("day") or a_start is None or a_end is None:
+                continue
+            for j in range(i + 1, n):
+                b = sections[j]
+                b_start = self._time_to_minutes(b.get("start_time"))
+                b_end = self._time_to_minutes(b.get("end_time"))
+                if not b.get("day") or b_start is None or b_end is None:
+                    continue
+                if a["day"] == b["day"] and a_start < b_end and b_start < a_end:
+                    conflicts.append((a["section_id"], b["section_id"]))
+        return conflicts
+
     def register_schedule(self, draft, enrollments, policy=None):
         active_policy = policy if policy is not None else self.policy
         if not draft.sections:
             return {
                 "success": False,
+                "rolled_back": False,
                 "message": "Schedule draft is empty",
                 "enrollments": [],
             }
@@ -28,6 +57,7 @@ class RegistrationController:
         if conflicts:
             return {
                 "success": False,
+                "rolled_back": False,
                 "message": "Cannot register because schedule has time conflicts",
                 "conflicts": conflicts,
                 "enrollments": [],
@@ -38,6 +68,7 @@ class RegistrationController:
         if not credit_check["valid"]:
             return {
                 "success": False,
+                "rolled_back": False,
                 "message": credit_check["message"],
                 "enrollments": [],
             }
@@ -67,6 +98,7 @@ class RegistrationController:
             draft.clear()
             return {
                 "success": True,
+                "rolled_back": False,
                 "message": "Course registration completed successfully",
                 "enrollments": created_enrollments,
             }
@@ -75,6 +107,7 @@ class RegistrationController:
                 section.release_seat()
             return {
                 "success": False,
+                "rolled_back": True,
                 "message": f"Registration rolled back: {error}",
                 "enrollments": [],
             }
@@ -256,6 +289,7 @@ class RegistrationController:
                 conn.rollback()
                 return {
                     "success": False,
+                    "rolled_back": False,
                     "message": "Schedule draft is empty",
                     "enrollments": [],
                     "accepted": [],
@@ -276,6 +310,25 @@ class RegistrationController:
                 for r in rows
             ]
 
+            conflicts = self._find_section_conflicts(sections)
+            if conflicts:
+                conn.rollback()
+                return {
+                    "success": False,
+                    "rolled_back": True,
+                    "message": "Registration rolled back: schedule has time conflicts.",
+                    "conflicts": conflicts,
+                    "enrollments": [],
+                    "accepted": [],
+                    "rejected": [
+                        {
+                            "section_id": s["section_id"],
+                            "reason": "Time conflict detected in draft.",
+                        }
+                        for s in sections
+                    ],
+                }
+
             cursor.execute("SELECT TOP 1 * FROM dbo.RegistrationPolicy")
             policy_row = cursor.fetchone()
             if policy_row:
@@ -289,6 +342,7 @@ class RegistrationController:
                     conn.rollback()
                     return {
                         "success": False,
+                        "rolled_back": True,
                         "message": "Registration rejected: registration window is closed.",
                         "enrollments": [],
                         "accepted": [],
@@ -309,6 +363,7 @@ class RegistrationController:
                     diff = min_credits - total_credits
                     return {
                         "success": False,
+                        "rolled_back": True,
                         "message": (
                             f"Credits ({total_credits}) are below minimum ({min_credits}), "
                             f"Add at least {diff} more credit(s)"
@@ -328,6 +383,7 @@ class RegistrationController:
                     diff = total_credits - max_credits
                     return {
                         "success": False,
+                        "rolled_back": True,
                         "message": (
                             f"Credits ({total_credits}) exceeding maximum ({max_credits}), "
                             f"Remove at least {diff} credit(s)"
@@ -395,6 +451,7 @@ class RegistrationController:
             conn.commit()
             return {
                 "success": True,
+                "rolled_back": False,
                 "message": (
                     f"Registration completed, Accepted: "
                     f"{', '.join(s['section_id'] for s in sections)}."
@@ -412,6 +469,7 @@ class RegistrationController:
                 conn.rollback()
             return {
                 "success": False,
+                "rolled_back": True,
                 "message": f"Registration rolled back: {error}",
                 "enrollments": [],
                 "accepted": [],
