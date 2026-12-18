@@ -1,6 +1,9 @@
 from io import BytesIO
 from datetime import datetime, time, timedelta, timezone
-from zoneinfo import ZoneInfo
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:
+    from backports.zoneinfo import ZoneInfo
 from uuid import uuid5, NAMESPACE_URL
 from xml.sax.saxutils import escape
 from reportlab.lib import colors
