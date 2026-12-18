@@ -1,87 +1,51 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
+
     <title>Course Details | CourseCompass</title>
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/catalog.css') }}">
 
-<link rel="stylesheet"
-      href="{{ url_for('static', filename='css/navigation.css') }}">
-
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/navigation.css') }}">
 </head>
+
 <body>
+
     <header>
         <h1>CourseCompass</h1>
-        <nav>
-            {% if session.get("role") == "Administrator" %}
-                <a href="/admin/dashboard">Dashboard</a>
-                <a href="/admin/users">Manage Users</a>
-                <a href="/admin/courses">Manage Courses</a>
-                <a href="/courses">Course Catalog</a>
-                <a href="/logout">Logout</a>
-            {% elif session.get("role") == "Student" %}
-                <a href="/student/dashboard">Dashboard</a>
-                <a href="/student/profile">Profile</a>
-                <a href="/student/gpa">GPA Calculator</a>
-                <a href="/courses">Course Catalog</a>
-                <a href="/student/timetable">Timetable</a>
-                <a href="/logout">Logout</a>
-            {% else %}
-                <a href="/login">Login</a>
-                <a href="/courses">Course Catalog</a>
-            {% endif %}
-        </nav>
 
         {% include "navigation.html" %}
     </header>
+
     <main>
+
         <a href="/courses" class="back-button">
             Back to Course Catalog
         </a>
+
         <h2>{{ course.title }}</h2>
+
         {% if session.get("role") == "Student"
               and course.CourseStatus == "Active" %}
-
             <a class="back-button"
                href="{{ url_for('favorites.favorite_courses',
                course=course.code) }}">
-
                 Save to Favorites
-
             </a>
-
         {% endif %}
 
 
         <!-- Course Information -->
 
         <div class="details-card">
+
             <h3>Course Information</h3>
-            <p>
-                <strong>Course Code:</strong>
-                {{ course.code }}
-            </p>
-            <p>
-                <strong>Department:</strong>
-                {{ course.department }}
-            </p>
-            <p>
-                <strong>Credit Hours:</strong>
-                {{ course.creditHours }}
-            </p>
-            <p>
-                <strong>Status:</strong>
-                {{ course.CourseStatus }}
-            </p>
-            <h3>Description</h3>
-            <p>
-                {{ course.description or "No description available." }}
-            </p>
-        </div>
 
             <p><strong>Course Code:</strong> {{ course.code }}</p>
 
@@ -137,10 +101,10 @@
         <!-- Prerequisites and Corequisites -->
 
         <div class="details-card">
+
             <h3>Prerequisites and Corequisites</h3>
+
             {% if prerequisites %}
-            <div class="table-container">
-                <table>
 
             <p>
                 Complete all requirements in at least one rule group.
@@ -160,77 +124,10 @@
                             <th>Status</th>
                         </tr>
                     </thead>
+
                     <tbody>
+
                         {% for rule in prerequisites %}
-                        <tr>
-                            <td>{{ rule.requiredCourseCode }}</td>
-                            <td>{{ rule.title }}</td>
-                            <td>{{ rule.ruleType }}</td>
-                            <td>{{ rule.minimumGrade or "-" }}</td>
-                            <td>{{ rule.groupNo }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <p>No prerequisites or corequisites required.</p>
-            {% endif %}
-        </div>
-        <div class="details-card">
-            <h3>Course Sections</h3>
-            {% if course.CourseStatus == "Archived" %}
-            <p class="full">
-                This course has been archived.
-            </p>
-            {% elif sections %}
-            <div class="semester">
-                Semester: {{ semester }}
-            </div>
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Section</th>
-                            <th>Instructor</th>
-                            <th>Room</th>
-                            <th>Day</th>
-                            <th>Start Time</th>
-                            <th>End Time</th>
-                            <th>Capacity</th>
-                            <th>Available Seats</th>
-                            <th>Status</th>
-                            {% if session.get("role") == "Student" %}
-                            <th>Action</th>
-                            {% endif %}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for section in sections %}
-                        <tr>
-                            <td>{{ section.sectionNo }}</td>
-                            <td>{{ section.instructor }}</td>
-                            <td>{{ section.room or "-" }}</td>
-                            <td>{{ section.dayOfWeek or "-" }}</td>
-                            <td>
-                                {{ section.startTime.strftime('%H:%M')
-                                   if section.startTime else "-" }}
-                            </td>
-                            <td>
-                                {{ section.endTime.strftime('%H:%M')
-                                   if section.endTime else "-" }}
-                            </td>
-                            <td>{{ section.capacity }}</td>
-                            <td>{{ section.availableSeats }}</td>
-                            <td>
-                                {% if section.availableSeats > 0 %}
-                                <span class="available">
-                                    Available
-                                </span>
-                                {% else %}
-                                <span class="full">
-                                    Full
-                                </span>
 
                         <tr {% if rule in missing_rules %}
                             class="missing-rule"
@@ -263,41 +160,20 @@
                                     -
 
                                 {% endif %}
+
                             </td>
-                            {% if session.get("role") == "Student" %}
-                            <td>
-                                {% if section.availableSeats > 0 %}
-                                <form method="POST"
-                                      action="{{ url_for('timetable.add_draft_course', section_id=section.sectionId) }}">
-                                    <input type="hidden"
-                                           name="csrf_token"
-                                           value="{{ session.get('timetable_csrf', '') }}">
-                                    <input type="hidden"
-                                           name="next"
-                                           value="{{ url_for('timetable.index') }}">
-                                    <button type="submit">Add to Draft</button>
-                                </form>
-                                {% else %}
-                                <form method="POST"
-                                      action="{{ url_for('timetable.join_waitlist', section_id=section.sectionId) }}">
-                                    <input type="hidden"
-                                           name="csrf_token"
-                                           value="{{ session.get('timetable_csrf', '') }}">
-                                    <input type="hidden"
-                                           name="next"
-                                           value="{{ url_for('timetable.index') }}">
-                                    <button type="submit">Join Waitlist</button>
-                                </form>
-                                {% endif %}
-                            </td>
-                            {% endif %}
+
                         </tr>
+
                         {% endfor %}
+
                     </tbody>
+
                 </table>
+
             </div>
+
             {% else %}
-            <p>No sections available.</p>
 
                 <p>No prerequisites or corequisites required.</p>
 
@@ -311,19 +187,17 @@
         <div class="details-card">
 
             <h3>Course Sections</h3>
+
             {% if session.get("role") == "Student"
                   and course.CourseStatus == "Active" and sections %}
 
                 <a class="back-button"
                    href="{{ url_for('comparison.compare',
                    code=course.code) }}">
-
                     Compare Sections
-
                 </a>
 
             {% endif %}
-
 
             {% if course.CourseStatus == "Archived" %}
 
@@ -350,6 +224,9 @@
                             <th>Capacity</th>
                             <th>Available Seats</th>
                             <th>Status</th>
+                            {% if session.get("role") == "Student" %}
+                            <th>Action</th>
+                            {% endif %}
                         </tr>
                     </thead>
 
@@ -383,21 +260,32 @@
                                     <span class="available">Available</span>
                                 {% else %}
                                     <span class="full">Full</span>
-
-                                {% if session.get("role") == "Student" %}
-
-                                    <p>
-                                        <a class="course-link"
-                                        href="{{ url_for('waitlist.waitlist',
-                                                            section=section.sectionNo) }}">
-                                            Join Waitlist
-                                        </a>
-                                    </p>
-
-                                {% endif %}
                                 {% endif %}
 
                             </td>
+
+                            {% if session.get("role") == "Student" %}
+                            <td data-label="Action">
+
+                                {% if section.availableSeats > 0 %}
+                                    <form method="POST"
+                                          action="{{ url_for('timetable.add_draft_course',
+                                          section_id=section.sectionNo) }}">
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ session.get('timetable_csrf', '') }}">
+                                        <button type="submit">Add to Draft</button>
+                                    </form>
+                                {% else %}
+                                    <a class="course-link"
+                                       href="{{ url_for('waitlist.waitlist',
+                                       section=section.sectionNo) }}">
+                                        Join Waitlist
+                                    </a>
+                                {% endif %}
+
+                            </td>
+                            {% endif %}
 
                         </tr>
 
@@ -414,9 +302,11 @@
                 <p>No sections available.</p>
 
             {% endif %}
-        </div>
-    </main>
-</body>
 
+        </div>
+
+    </main>
+
+</body>
 
 </html>
