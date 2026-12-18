@@ -121,4 +121,34 @@ ExportStrategy <|-- ICSExportStrategy
 
 ScheduleExporter --> ExportStrategy
 
+package "Application Initialization" {
+
+    class ApplicationModule <<module>> {
+        +create_app(config_name): Flask
+    }
+
+    class FlaskApplication <<framework>> {
+        +config
+        +register_blueprint()
+        +test_client()
+    }
+
+    class FlaskBlueprint <<framework>>
+}
+
+ApplicationModule ..> FlaskApplication : creates and configures
+
+FlaskApplication ..> FlaskBlueprint : registers blueprints
+
+CourseController ..> FlaskBlueprint : declares
+ProgressController ..> FlaskBlueprint : declares
+FavoritesController ..> FlaskBlueprint : declares
+ComparisonController ..> FlaskBlueprint : declares
+ExportController ..> FlaskBlueprint : declares
+
+note right of ApplicationModule
+    Development configuration
+    Testing configuration
+    Production configuration
+end note
 @enduml

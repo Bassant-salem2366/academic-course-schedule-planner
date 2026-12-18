@@ -1,138 +1,139 @@
-# CourseCompass - Bonus Implementation
+# CourseCompass — Bonus Development Progress
 
 ## Student Information
 
-Name: Habiba Emam Fathi
-ID: 202510585
-Branch: bonus/habiba
+- Name: Habiba Emam Fathi
+- ID: 202510585
+- Branch: bonus/habiba
 
-## 1. Bonus Implementation Checklist
+## 1. Implementation Checklist
 
 - 1A: Flask Blueprints.
-- 1C: Academic Repository Pattern.
+- 1B: Application Factory Pattern.
+- 1C: Academic Repository Pattern and repository interfaces.
 - 1D: Strategy Pattern for schedule export.
 - FR-21: Favorite Courses.
 - FR-22: Compare Course Sections.
-- Bonus 3: Unit testing, integration testing,
-  automated coverage and GitHub Actions.
+- Automated unit and integration testing.
+- CI/CD coverage pipeline.
 - Updated UML diagrams and IEEE use cases.
 
 ## 2. Architecture and Design Patterns
 
 ### Flask Blueprints
 
-Blueprints organize application routes into
-separate controllers based on their responsibilities.
+The application uses 14 Flask Blueprints to organize routes according to their responsibilities.
 
 Benefits:
-- Better code organization.
+
+- Improved organization.
+- Separation of responsibilities.
 - Easier maintenance.
-- Separation of application features.
 
 Trade-off:
-Each Blueprint must be registered in the application.
+
+- Each Blueprint must be registered with the Flask application.
+
+### Application Factory Pattern
+
+The create_app(config_name) function creates and configures independent Flask application instances.
+
+| Configuration | Debug    | Testing  |
+| ------------- | -------- | -------- |
+| Development   | Enabled  | Disabled |
+| Testing       | Disabled | Enabled  |
+| Production    | Disabled | Disabled |
+
+The factory manages security settings, session lifetime, template directories and Blueprint registration.
+
+Benefits:
+
+- Independent application instances.
+- Improved configuration management.
+- Easier automated testing.
+
+Trade-off:
+
+- Additional initialization and configuration management.
+
+Eight automated tests verify the factory implementation.
 
 ### Repository Pattern
 
-AcademicRepository defines the data access interface.
-AcademicDataRepository implements it using
-the existing model functions.
+AcademicRepository defines the data access interface, while AcademicDataRepository implements it using existing model functions.
 
 Benefits:
-- Separates controllers from data access.
-- Supports mock repositories during testing.
-- Makes data access easier to maintain.
+
+- Separation of controllers from data access.
+- Support for mock repositories.
+- Improved testability.
 
 Trade-off:
-Adds an additional layer to the application.
+
+- An additional abstraction layer.
 
 ### Strategy Pattern
 
-The Strategy Pattern is applied to schedule export.
+The Strategy Pattern supports interchangeable schedule export implementations through:
 
-Classes:
-- ExportStrategy
-- PDFExportStrategy
-- ICSExportStrategy
-- ScheduleExporter
+- ExportStrategy.
+- PDFExportStrategy.
+- ICSExportStrategy.
+- ScheduleExporter.
 
 Benefits:
-- Separates PDF and ICS export logic.
-- Supports interchangeable export formats.
-- Makes testing and future extension easier.
+
+- Separation of export algorithms.
+- Easier extension and testing.
 
 Trade-off:
-Requires additional classes for different strategies.
+
+- Additional strategy classes are required.
 
 ## 3. New Functional Requirements
 
 ### FR-21: Favorite Courses
 
-Students can view, add and remove favorite courses.
-Validation prevents duplicate and invalid courses.
-
-Database persistence requires team integration.
+The interface supports viewing, adding and removing favorite courses through the repository interface.
 
 ### FR-22: Compare Course Sections
 
-Students can compare two different sections
-of the same course according to:
-
-- Instructor.
-- Room.
-- Schedule.
-- Capacity.
-- Available seats.
+Students can compare course sections according to instructor, room, schedule, capacity and available seats.
 
 ## 4. Testing Results
 
-Unit Tests: 102
-Integration Tests: 19
-Total Passed Tests: 121
-Failed Tests: 0
+| Metric                   | Result |
+| ------------------------ | -----: |
+| Unit Tests Passed        |    157 |
+| Integration Tests Passed |     19 |
+| Total Tests Passed       |    176 |
+| Failed Tests             |      0 |
+| Project-wide Coverage    |    70% |
 
-Overall controller and repository coverage: 61%.
+Selected controller coverage:
 
-Coverage of the selected controllers and
-repositories worked on by Habiba: 83.1%.
+| Controller          | Coverage |
+| ------------------- | -------: |
+| Course Controller   |     100% |
+| Waitlist Controller |     100% |
+| Semester Controller |     100% |
 
-The project-wide 80% coverage target still
-requires additional team testing.
+## 5. CI/CD Verification
 
-## 5. CI/CD Evidence
-
-GitHub Actions successfully executed the
-automated tests and Docker verification.
+GitHub Actions successfully executed automated tests, measured coverage, built the Docker image and verified application startup.
 
 Workflow:
 
-https://github.com/Bassant-salem2366/academic-course-schedule-planner/actions/runs/50242563500
+[https://github.com/Bassant-salem2366/academic-course-schedule-planner/actions/runs/50275839039](https://github.com/Bassant-salem2366/academic-course-schedule-planner/actions/runs/50275839039)
 
-## 6. Updated Documentation
+## 6. Updated UML Documentation
 
-- IEEE Use Case UC-21.
-- IEEE Use Case UC-22.
+- IEEE Use Cases UC-21 and UC-22.
 - Use Case Diagram.
 - Updated Class Diagram.
-- Updated Course Search Sequence Diagram.
-- Updated Login Sequence Diagram.
-- Additional Export Strategy Sequence Diagram.
+- Course Search Sequence Diagram.
+- Login Sequence Diagram.
+- Export Strategy Sequence Diagram.
+- Application Factory Initialization Sequence Diagram.
 
-## 7. Team Integration
 
-The implementation follows Python, Flask and MVC.
-
-No SQL or database schema modifications were made.
-
-Final repository integration, database persistence,
-application factory verification and project-wide
-coverage require the remaining team contributions.
-
-## 8. Conclusion
-
-The assigned bonus application logic,
-design patterns and automated tests were implemented.
-
-The final team submission requires merging,
-integrated testing and assembling the versioned
-SRS, Design Document and Bonus Report.

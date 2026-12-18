@@ -1,0 +1,52 @@
+@startuml
+
+title Application Factory Initialization
+
+actor "Application Runner" as Runner
+
+participant "create_app()" as Factory
+participant Flask as App
+participant "Environment Variables" as Env
+participant Blueprints as BP
+
+Runner -> Factory: create_app(config_name)
+
+opt Configuration name not provided
+    Factory -> Env: Read APP_CONFIG
+    Env --> Factory: Configuration name
+end
+
+alt Invalid configuration
+
+    Factory --> Runner: ValueError
+
+else Valid configuration
+
+    create App
+    Factory -> App: Flask(__name__)
+
+    Factory -> App: Apply DEBUG and TESTING settings
+
+    Factory -> Env: Read SECRET_KEY
+    Env --> Factory: Secret key or missing value
+
+    alt Production without secret key
+
+        Factory --> Runner: RuntimeError
+
+    else Valid security configuration
+
+        Factory -> App: Configure secret key and templates
+
+        loop 14 registered Blueprints
+            Factory -> App: register_blueprint()
+            App -> BP: Register routes
+        end
+
+        Factory --> Runner: Configured Flask application
+
+    end
+
+end
+
+@enduml
