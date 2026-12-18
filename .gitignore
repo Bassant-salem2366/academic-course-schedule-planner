@@ -10,3 +10,6 @@ __pycache__/
 coverage.xml
 htmlcov/
 .pytest_cache/
+
+/tests/performance/results/
+/tests/performance/students.local.csv
