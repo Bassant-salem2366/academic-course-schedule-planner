@@ -217,3 +217,35 @@ def test_course_not_found(favorites_setup):
     assert response.status_code == 302
 
     repository.add_favorite.assert_not_called()
+
+
+def test_invalid_action(favorites_setup):
+
+    client, repository, academic = favorites_setup
+
+    response = client.post(
+        "/student/favorites",
+        data={
+            "action": "invalid",
+            "course_code": "CSAI203",
+            "csrf_token": "test-token"
+        }
+    )
+
+    assert response.status_code == 400
+
+    repository.add_favorite.assert_not_called()
+    repository.remove_favorite.assert_not_called()
+
+
+def test_profile_unavailable(favorites_setup):
+
+    client, repository, academic = favorites_setup
+
+    academic.get_student_profile.side_effect = (
+        Exception("Profile unavailable")
+    )
+
+    response = client.get("/student/favorites")
+
+    assert response.status_code == 503    

@@ -42,8 +42,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt
 
-      - name: Run unit tests
-        run: python -m pytest tests/unit -v
+      
+      - name: Run tests and measure coverage
+        run: |
+          python -m pytest tests/unit tests/integration -v \
+          --cov=src/controllers \
+          --cov=src/repositories \
+          --cov-report=term-missing
 
   docker-check:
 
