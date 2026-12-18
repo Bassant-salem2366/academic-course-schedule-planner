@@ -1,0 +1,23 @@
+@startuml
+title CourseCompass - Notification & Email Adapter Sequence (FR-20 + 1D)
+
+actor "Controller / Service" as Caller
+participant "NotificationModel" as Model
+participant "EmailSender\n(SmtpEmailAdapter)" as Adapter
+participant "email_service" as SMTP
+database "CourseCompassDB\n(Notifications)" as DB
+
+Caller -> Model: notify_and_email(user_id, email, title, message)
+Model -> Adapter: send(email, title, message)
+Adapter -> SMTP: send_email(email, title, message)
+alt SMTP succeeds
+  SMTP --> Adapter: True
+  Adapter --> Model: True
+else SMTP unavailable
+  SMTP --> Adapter: EmailServiceError
+  Adapter --> Model: False
+end
+Model -> DB: INSERT INTO Notifications (emailSent = 0/1)
+DB --> Model: notificationID
+Model --> Caller: {notificationID, emailSent}
+@enduml
