@@ -68,13 +68,59 @@ class SqlFavoriteRepository(FavoriteRepository):
         conn = get_connection()
         cur = conn.cursor()
         cur.execute(
-            "SELECT courseCode FROM dbo.FavoriteCourses WHERE studentNO = ? ORDER BY courseCode",
+            """SELECT f.courseCode,
+                      COALESCE(c.title, f.courseCode) AS title,
+                      COALESCE(c.creditHours, 0) AS creditHours
+               FROM dbo.FavoriteCourses f
+               LEFT JOIN dbo.Course c ON UPPER(c.code) = UPPER(f.courseCode)
+               WHERE f.studentNO = ?
+               ORDER BY f.courseCode""",
             (student_id,),
         )
         rows = cur.fetchall()
         conn.close()
-        return [r[0] for r in rows]
+        return [
+            {
+                "code": r[0],
+                "title": r[1],
+                "creditHours": r[2],
+            }
+            for r in rows
+        ]
 
+    def add_favorite(self, student_id, course_code):
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT 1 FROM dbo.FavoriteCourses WHERE studentNO = ? AND courseCode = ?",
+            (student_id, course_code),
+        )
+        if cur.fetchone():
+            conn.close()
+            return False, "Course is already in favorites."
+
+        cur.execute(
+            "INSERT INTO dbo.FavoriteCourses (studentNO, courseCode) VALUES (?, ?)",
+            (student_id, course_code),
+        )
+        conn.commit()
+        conn.close()
+        return True, f"{course_code} added to favorites."
+
+    def remove_favorite(self, student_id, course_code):
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute(
+            "DELETE FROM dbo.FavoriteCourses WHERE studentNO = ? AND courseCode = ?",
+            (student_id, course_code),
+        )
+        deleted = cur.rowcount > 0
+        conn.commit()
+        conn.close()
+        if deleted:
+            return True, f"{course_code} removed from favorites."
+        return False, "Course is not in favorites."
+    
     def add_favorite(self, student_id, course_code):
         conn = get_connection()
         cur = conn.cursor()
