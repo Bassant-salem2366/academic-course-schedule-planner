@@ -2,8 +2,7 @@
 import pytest
 
 from unittest.mock import Mock, patch
-
-from src.app import app
+from src.app import app, create_app
 from src.services.semester_settings import validate_semester_settings
 
 
@@ -159,3 +158,180 @@ def test_invalid_csrf(client):
     )
 
     assert response.status_code == 403
+@pytest.fixture
+def isolated_semester_client():
+
+    test_app = create_app("testing")
+
+    client = test_app.test_client()
+
+    with client.session_transaction() as session:
+        session["role"] = "Administrator"
+        session["userID"] = 1
+        session["semester_csrf"] = "test-token"
+
+    with patch(
+        "src.controllers.semester_controller.get_semesters"
+    ) as semesters:
+
+        semesters.return_value = [
+            Mock(semesterID=1, name="Spring 2027")
+        ]
+
+        yield test_app, client
+
+
+def test_admin_missing_user_id():
+
+    client = create_app("testing").test_client()
+
+    with client.session_transaction() as session:
+        session["role"] = "Administrator"
+
+    response = client.get("/admin/semesters")
+
+    assert response.status_code == 403
+
+
+@patch("src.controllers.semester_controller.get_semesters")
+def test_semester_csrf_generation(mock_semesters):
+
+    mock_semesters.return_value = []
+
+    client = create_app("testing").test_client()
+
+    with client.session_transaction() as session:
+        session["role"] = "Administrator"
+        session["userID"] = 1
+
+    response = client.get("/admin/semesters")
+
+    assert response.status_code == 200
+
+    with client.session_transaction() as session:
+        assert session.get("semester_csrf")
+
+
+def test_invalid_semester_id(isolated_semester_client):
+
+    test_app, client = isolated_semester_client
+
+    response = client.post(
+        "/admin/semesters",
+        data={
+            "semester_id": -1,
+            "csrf_token": "test-token"
+        }
+    )
+
+    assert response.status_code == 400
+
+
+def test_invalid_settings_submission(isolated_semester_client):
+
+    test_app, client = isolated_semester_client
+
+    form = make_settings()
+
+    form.update({
+        "semester_id": "1",
+        "csrf_token": "test-token",
+        "minCredits": "20"
+    })
+
+    _, error = validate_semester_settings(form)
+
+    response = client.post(
+        "/admin/semesters",
+        data=form,
+        follow_redirects=True
+    )
+
+    assert error.encode() in response.data
+
+
+@pytest.mark.parametrize(
+    "semester_id, provider, expected_message",
+    [
+        (99, None, "Invalid semester."),
+        (
+            1,
+            None,
+            "Semester settings are not available yet."
+        ),
+        (
+            1,
+            Mock(return_value=None),
+            "No settings found for this semester."
+        ),
+        (
+            1,
+            Mock(side_effect=RuntimeError("Service failure")),
+            "Semester data is currently unavailable."
+        )
+    ]
+)
+def test_semester_loading_errors(
+    isolated_semester_client,
+    semester_id,
+    provider,
+    expected_message
+):
+
+    test_app, client = isolated_semester_client
+
+    test_app.config["SEMESTER_SETTINGS_GET_PROVIDER"] = provider
+
+    response = client.get(
+        f"/admin/semesters?semester_id={semester_id}"
+    )
+
+    assert response.status_code == 200
+    assert expected_message.encode() in response.data
+
+
+@pytest.mark.parametrize(
+    "provider, expected_message",
+    [
+        (
+            None,
+            "Semester settings service is unavailable."
+        ),
+        (
+            Mock(return_value=(False, "Settings rejected")),
+            "Settings rejected"
+        ),
+        (
+            Mock(side_effect=RuntimeError("Save failed")),
+            "Could not save settings."
+        )
+    ]
+)
+def test_semester_save_errors(
+    isolated_semester_client,
+    provider,
+    expected_message
+):
+
+    test_app, client = isolated_semester_client
+
+    test_app.config["SEMESTER_SETTINGS_GET_PROVIDER"] = Mock(
+        return_value=None
+    )
+
+    test_app.config["SEMESTER_SETTINGS_SAVE_PROVIDER"] = provider
+
+    form = make_settings()
+
+    form.update({
+        "semester_id": "1",
+        "csrf_token": "test-token"
+    })
+
+    response = client.post(
+        "/admin/semesters",
+        data=form,
+        follow_redirects=True
+    )
+
+    assert expected_message.encode() in response.data
