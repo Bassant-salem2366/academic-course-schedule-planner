@@ -24,3 +24,5 @@ pytz
 six
 tzdata
 zipp
+reportlab==5.1.3
+icalendar==7.3.3

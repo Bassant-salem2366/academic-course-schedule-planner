@@ -13,6 +13,10 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/catalog.css') }}">
 
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/navigation.css') }}">
+
 </head>
 
 <body>
@@ -21,25 +25,7 @@
 
         <h1>CourseCompass</h1>
 
-        <nav>
-            {% if session.get("role") == "Administrator" %}
-                <a href="/admin/dashboard">Dashboard</a>
-                <a href="/admin/users">Manage Users</a>
-                <a href="/admin/courses">Manage Courses</a>
-                <a href="/courses">Course Catalog</a>
-                <a href="/logout">Logout</a>
-            {% elif session.get("role") == "Student" %}
-                <a href="/student/dashboard">Dashboard</a>
-                <a href="/student/profile">Profile</a>
-                <a href="/student/gpa">GPA Calculator</a>
-                <a href="/courses">Course Catalog</a>
-                <a href="/student/timetable">Timetable</a>
-                <a href="/logout">Logout</a>
-            {% else %}
-                <a href="/login">Login</a>
-                <a href="/courses">Course Catalog</a>
-            {% endif %}
-        </nav>
+        {% include "navigation.html" %}
 
     </header>
 
@@ -88,7 +74,7 @@
 
         <div class="table-container">
 
-            <table>
+            <table class="responsive-table">
 
                 <thead>
 
@@ -110,9 +96,9 @@
 
                     <tr>
 
-                        <td>{{ course.code }}</td>
+                        <td data-label="Course Code">{{ course.code }}</td>
 
-                        <td>
+                        <td data-label="Course Title">
 
     <a class="course-link"
        href="{{ url_for('course.details', code=course.code) }}">
@@ -123,15 +109,15 @@
 
 </td>
 
-                        <td>{{ course.department }}</td>
+                        <td data-label="Department">{{ course.department }}</td>
 
-                        <td>{{ course.creditHours }}</td>
+                        <td data-label="Credit Hours">{{ course.creditHours }}</td>
 
-                        <td>{{ course.sectionNo }}</td>
+                        <td data-label="Section">{{ course.sectionNo }}</td>
 
-                        <td>{{ course.availableSeats }}</td>
+                        <td data-label="Available Seats">{{ course.availableSeats }}</td>
 
-                        <td>
+                        <td data-label="Status">
 
                             {% if course.availableSeats > 0 %}
 

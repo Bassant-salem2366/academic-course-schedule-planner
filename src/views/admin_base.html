@@ -21,6 +21,10 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/admin_courses.css') }}">
 
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/navigation.css') }}">
+
 </head>
 
 <body>
@@ -29,13 +33,7 @@
 
         <h1>CourseCompass | Admin</h1>
 
-        <nav>
-            <a href="/admin/dashboard">Dashboard</a>
-            <a href="/admin/users">Manage Users</a>
-            <a href="/admin/courses">Manage Courses</a>
-            <a href="/courses">Course Catalog</a>
-            <a href="/logout">Logout</a>
-        </nav>
+        {% include "navigation.html" %}
 
     </header>
 
