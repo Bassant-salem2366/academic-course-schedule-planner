@@ -1,0 +1,188 @@
+
+{% extends 'admin_base.html' %}
+
+
+{% block title %}
+
+    Semester Settings
+
+{% endblock %}
+
+
+{% block content %}
+
+<h2>Semester Settings</h2>
+
+{% for category, text in get_flashed_messages(with_categories=true) %}
+
+    <p class="{{ 'success-message' if category == 'success' else 'error-message' }}">
+        {{ text }}
+    </p>
+
+{% endfor %}
+
+
+<!-- Select Semester -->
+
+<div class="admin-card">
+
+    <h3>Select Semester</h3>
+
+    <form method="GET" class="admin-form">
+
+        <label for="semester">Semester</label>
+
+        <select id="semester" name="semester_id" required>
+
+            <option value="">Choose a semester</option>
+
+            {% for semester in semesters %}
+
+                <option value="{{ semester.semesterID }}"
+
+                    {% if semester.semesterID == semester_id %}
+                        selected
+                    {% endif %}>
+
+                    {{ semester.name }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button class="primary-button" type="submit">
+            View Settings
+        </button>
+
+    </form>
+
+</div>
+
+
+{% if message %}
+
+    <p class="eligibility-pending">
+        {{ message }}
+    </p>
+
+{% endif %}
+
+
+{% if settings %}
+
+<div class="admin-card">
+
+    <form method="POST" class="admin-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <input type="hidden"
+               name="semester_id"
+               value="{{ semester_id }}">
+
+
+        <!-- Semester Dates -->
+
+        <h3>Semester Dates</h3>
+
+        <label for="startDate">Start Date</label>
+
+        <input id="startDate"
+               type="date"
+               name="startDate"
+               value="{{ settings.startDate }}"
+               {% if not can_save %}readonly{% endif %}
+               required>
+
+        <label for="endDate">End Date</label>
+
+        <input id="endDate"
+               type="date"
+               name="endDate"
+               value="{{ settings.endDate }}"
+               {% if not can_save %}readonly{% endif %}
+               required>
+
+        <label for="dropDeadline">Drop Deadline</label>
+
+        <input id="dropDeadline"
+               type="date"
+               name="dropDeadline"
+               value="{{ settings.dropDeadline }}"
+               {% if not can_save %}readonly{% endif %}
+               required>
+
+
+        <!-- Registration Window -->
+
+        <h3>Registration Window</h3>
+
+        <label for="registrationStart">Registration Start</label>
+
+        <input id="registrationStart"
+               type="date"
+               name="registrationStart"
+               value="{{ settings.registrationStart }}"
+               {% if not can_save %}readonly{% endif %}
+               required>
+
+        <label for="registrationEnd">Registration End</label>
+
+        <input id="registrationEnd"
+               type="date"
+               name="registrationEnd"
+               value="{{ settings.registrationEnd }}"
+               {% if not can_save %}readonly{% endif %}
+               required>
+
+
+        <!-- Credit Limits -->
+
+        <h3>Credit Hour Limits</h3>
+
+        <label for="minCredits">Minimum Credits</label>
+
+        <input id="minCredits"
+               type="number"
+               name="minCredits"
+               min="0"
+               value="{{ settings.minCredits }}"
+               {% if not can_save %}readonly{% endif %}
+               required>
+
+        <label for="maxCredits">Maximum Credits</label>
+
+        <input id="maxCredits"
+               type="number"
+               name="maxCredits"
+               min="1"
+               value="{{ settings.maxCredits }}"
+               {% if not can_save %}readonly{% endif %}
+               required>
+
+
+        {% if can_save %}
+
+            <button class="primary-button" type="submit">
+                Save Changes
+            </button>
+
+        {% else %}
+
+            <p class="eligibility-pending">
+                Saving settings is currently unavailable.
+            </p>
+
+        {% endif %}
+
+    </form>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
