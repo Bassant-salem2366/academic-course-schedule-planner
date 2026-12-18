@@ -1,0 +1,40 @@
+{% extends "portal_base.html" %}
+
+
+{% block title %}
+
+    {{ page_title }} | CourseCompass
+
+{% endblock %}
+
+
+{% block content %}
+
+    <section class="welcome-card">
+
+        <h2>{{ page_title }}</h2>
+
+        <p>Welcome, {{ full_name }}</p>
+
+    </section>
+
+    <div class="dashboard-grid">
+
+        {% for card in cards %}
+
+            <a class="dashboard-card"
+               href="{{ url_for(card.endpoint) }}">
+
+                <h3>{{ card.title }}</h3>
+
+                <p>{{ card.description }}</p>
+
+                <span class="card-link">Open</span>
+
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+{% endblock %}

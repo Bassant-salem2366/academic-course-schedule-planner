@@ -1,0 +1,22 @@
+.shared-nav {
+    background: #142d4e;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+}
+
+.shared-nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0;
+}
+
+.shared-nav a:hover {
+    text-decoration: underline;
+}
+
+header .shared-nav {
+    padding: 0;
+}

@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <title>CourseCompass - GPA Calculator</title>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/navigation.css') }}">
+
 </head>
 <body>
-  <nav>
-    <a href="/student/dashboard">Dashboard</a> |
-    <a href="/student/profile">Profile & Record</a> |
-    <a href="/student/gpa">GPA Calculator</a> |
-    <a href="/logout">Logout</a>
-  </nav>
+  {% include "navigation.html" %}
   <hr>
 
   <h2>GPA Calculator (4.0 Scale)</h2>
