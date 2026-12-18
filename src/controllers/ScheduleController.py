@@ -1,4 +1,5 @@
 from models.ScheduleConflict import ScheduleConflict
+from models.RegistrationPolicy import RegistrationPolicy
 
 def _to_minutes(time_value):
     """Convert time into minutes since midnight."""
@@ -132,12 +133,7 @@ class ScheduleController:
         total_credits = draft.total_credits()
 
         if active_policy is None:
-
-            return {
-                "valid": True,
-                "total_credits": total_credits,
-                "message": "No registration policy set",
-            }
+            active_policy = RegistrationPolicy()
 
         is_valid, message = active_policy.validate_credits(
             total_credits
