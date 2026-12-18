@@ -1,4 +1,3 @@
-
 import re
 import secrets
 
@@ -6,9 +5,10 @@ from datetime import datetime
 
 from flask import Blueprint, render_template
 from flask import request, abort, redirect
-from flask import url_for, current_app , session
+from flask import url_for, current_app, session
 
 from src.models import admin_course as model
+from src.services.section_changes import get_section_changes
 
 
 admin_course_bp = Blueprint(
@@ -49,6 +49,7 @@ def check_admin():
             abort(403)
 
     elif 'admin_csrf' not in session:
+
         session['admin_csrf'] = secrets.token_urlsafe(32)
 
 
@@ -460,15 +461,61 @@ def section_form(section_no=None):
 
         try:
 
+            data = section_data(section)
+
+            changes = {}
+
+            if section is not None:
+
+                changes = get_section_changes(
+                    section,
+                    slots,
+                    data[3],
+                    data[4],
+                    data[6]
+                )
+
             model.save_section(
-                *section_data(section),
+                *data,
                 editing=section is not None
             )
+
+            message = 'Section saved successfully.'
+
+            if changes:
+
+                provider = current_app.config.get(
+                    'SECTION_CHANGE_PROVIDER'
+                )
+
+                if provider is None:
+
+                    message = (
+                        'Section saved. '
+                        'Notification service unavailable.'
+                    )
+
+                else:
+
+                    try:
+
+                        provider(section_no, changes)
+
+                    except Exception:
+
+                        current_app.logger.exception(
+                            'Section notification failed.'
+                        )
+
+                        message = (
+                            'Section saved. '
+                            'Notification failed.'
+                        )
 
             return redirect(
                 url_for(
                     'admin_course.manage_courses',
-                    message='Section saved successfully.'
+                    message=message
                 ),
                 code=303
             )

@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Degree Progress | CourseCompass</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/catalog.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/navigation.css') }}">
+
+</head>
+
+<body>
+
+    <header>
+        <h1>CourseCompass</h1>
+
+        {% include "navigation.html" %}
+    </header>
+
+    <main>
+
+        <h2>Degree Progress</h2>
+
+        {% if message %}
+            <div class="eligibility-pending">
+                {{ message }}
+            </div>
+        {% endif %}
+
+        {% if progress %}
+
+        <!-- Credit Progress -->
+
+        <div class="details-card">
+
+            <h3>{{ progress.program }}</h3>
+
+            <p>
+                <strong>Earned Credits:</strong>
+                {{ progress.credits.earned }}
+            </p>
+
+            <p>
+                <strong>Required Credits:</strong>
+                {{ progress.credits.required }}
+            </p>
+
+            <p>
+                <strong>Remaining Credits:</strong>
+                {{ progress.credits.remaining }}
+            </p>
+
+            {% if progress.credits.percentage is not none %}
+
+                <h3>{{ progress.credits.percentage }}%</h3>
+
+                <progress class="degree-progress-bar"
+                          value="{{ progress.credits.percentage }}"
+                          max="100">
+                </progress>
+
+            {% else %}
+
+                <p>Credit progress is unavailable.</p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Program Courses -->
+
+        <div class="details-card">
+
+            <h3>Program Courses</h3>
+
+            {% if progress.courses %}
+
+            <div class="table-container">
+
+                <table class="responsive-table">
+
+                    <thead>
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Title</th>
+                            <th>Credits</th>
+                            <th>Status</th>
+                            <th>Requirements</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for course in progress.courses %}
+
+                        <tr>
+
+                            <td data-label="Course Code">{{ course.code }}</td>
+
+                            <td data-label="Course Title">
+                                <a class="course-link"
+                                   href="{{ url_for('course.details',
+                                          code=course.code) }}">
+                                    {{ course.title }}
+                                </a>
+                            </td>
+
+                            <td data-label="Credits">{{ course.creditHours }}</td>
+
+                            <td data-label="Status">
+
+                                {% if course.status == "Completed" %}
+
+                                    <span class="available">Completed</span>
+
+                                {% elif course.status == "Eligible" %}
+
+                                    <span class="available">Eligible</span>
+
+                                {% elif course.status == "In Progress" %}
+
+                                    <span class="in-progress">In Progress</span>
+
+                                {% elif course.status == "Locked" %}
+
+                                    <span class="full">Locked</span>
+
+                                {% else %}
+
+                                    <span>Unavailable</span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td data-label="Requirements">
+
+                                {% if course.missing_rules %}
+
+                                <details>
+
+                                    <summary>View requirements</summary>
+
+                                    <ul>
+
+                                        {% for rule in course.missing_rules %}
+
+                                        <li>
+                                            {{ rule.requiredCourseCode }}
+                                            - {{ rule.ruleType }}
+
+                                            (Group {{ rule.groupNo }})
+
+                                            {% if rule.minimumGrade %}
+                                                - Grade {{ rule.minimumGrade }}
+                                            {% endif %}
+                                        </li>
+
+                                        {% endfor %}
+
+                                    </ul>
+
+                                    {% if course.missing_chain %}
+
+                                        <strong>
+                                            Related prerequisite chain:
+                                        </strong>
+
+                                        <ul>
+
+                                            {% for code in course.missing_chain %}
+                                                <li>{{ code }}</li>
+                                            {% endfor %}
+
+                                        </ul>
+
+                                    {% endif %}
+
+                                </details>
+
+                                {% else %}
+
+                                    -
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <p>Program courses are currently unavailable.</p>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </main>
+
+</body>
+
+</html>

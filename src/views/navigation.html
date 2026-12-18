@@ -1,0 +1,51 @@
+<nav class="shared-nav top-nav">
+
+    {% if session.get("role") == "Student" %}
+
+        <a href="{{ url_for('auth.student_dashboard') }}">Dashboard</a>
+
+        <a href="{{ url_for('profile.profile') }}">Profile</a>
+
+        <a href="{{ url_for('course.catalog') }}">Courses</a>
+
+        <a href="{{ url_for('timetable.index') }}">Timetable</a>
+
+        <a href="{{ url_for('progress.degree_progress') }}">Degree Progress</a>
+
+        <a href="{{ url_for('gpa.gpa') }}">GPA</a>
+
+        <a href="{{ url_for('waitlist.waitlist') }}">Waitlist</a>
+        <a href="{{ url_for('favorites.favorite_courses') }}">Favorites</a>
+
+
+        <a href="{{ url_for('auth.faq') }}">FAQ</a>
+
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+
+    {% elif session.get("role") == "Administrator" %}
+
+        <a href="{{ url_for('auth.admin_dashboard') }}">Dashboard</a>
+
+        <a href="{{ url_for('admin_user.manage_users') }}">Manage Users</a>
+
+        <a href="{{ url_for('admin_course.manage_courses') }}">Manage Courses</a>
+
+        <a href="{{ url_for('semester.semester_settings') }}">Semester Settings</a>
+
+        <a href="{{ url_for('course.catalog') }}">Course Catalog</a>
+
+        <a href="{{ url_for('auth.faq') }}">FAQ</a>
+
+        <a href="{{ url_for('auth.logout') }}">Logout</a>
+
+    {% else %}
+
+        <a href="{{ url_for('auth.login') }}">Login</a>
+
+        <a href="{{ url_for('course.catalog') }}">Courses</a>
+
+        <a href="{{ url_for('auth.faq') }}">FAQ</a>
+
+    {% endif %}
+
+</nav>

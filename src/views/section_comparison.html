@@ -1,0 +1,261 @@
+{% extends "portal_base.html" %}
+
+
+{% block title %}
+
+    Compare Sections | CourseCompass
+
+{% endblock %}
+
+
+{% block content %}
+
+    <h2>Compare Course Sections</h2>
+
+    <p>{{ course.code }} - {{ course.title }}</p>
+
+    <p>Semester: {{ semester or "-" }}</p>
+
+    {% if error %}
+
+        <div class="eligibility-error">
+
+            {{ error }}
+
+        </div>
+
+    {% endif %}
+
+
+    {% if sections|length >= 2 %}
+
+        <div class="details-card">
+
+            <form method="GET" class="search-form">
+
+                <label for="first">First Section</label>
+
+                <select name="first"
+                        id="first"
+                        class="comparison-select"
+                        required>
+
+                    <option value="">Select section</option>
+
+                    {% for section in sections %}
+
+                        <option value="{{ section.section_no }}"
+                            {% if first == section.section_no %}
+                                selected
+                            {% endif %}>
+
+                            Section {{ section.section_no }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="second">Second Section</label>
+
+                <select name="second"
+                        id="second"
+                        class="comparison-select"
+                        required>
+
+                    <option value="">Select section</option>
+
+                    {% for section in sections %}
+
+                        <option value="{{ section.section_no }}"
+                            {% if second == section.section_no %}
+                                selected
+                            {% endif %}>
+
+                            Section {{ section.section_no }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+
+                    Compare
+
+                </button>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <p class="empty">
+
+            At least two available sections are required for comparison.
+
+        </p>
+
+    {% endif %}
+
+
+    {% if result %}
+
+        <div class="table-container">
+
+            <table class="responsive-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Details</th>
+
+                        {% for section in result %}
+
+                            <th>Section {{ section.section_no }}</th>
+
+                        {% endfor %}
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td><strong>Instructor</strong></td>
+
+                        {% for section in result %}
+
+                            <td data-label="Section {{ section.section_no }}">
+
+                                {{ section.instructor or "-" }}
+
+                            </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <td><strong>Room</strong></td>
+
+                        {% for section in result %}
+
+                            <td data-label="Section {{ section.section_no }}">
+
+                                {{ section.room or "-" }}
+
+                            </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <td><strong>Schedule</strong></td>
+
+                        {% for section in result %}
+
+                            <td data-label="Section {{ section.section_no }}">
+
+                                {% for slot in section.schedule %}
+
+                                    <p>
+
+                                        {{ slot.day }}:
+                                        {{ slot.start }} - {{ slot.end }}
+
+                                    </p>
+
+                                {% else %}
+
+                                    No schedule available.
+
+                                {% endfor %}
+
+                            </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <td><strong>Capacity</strong></td>
+
+                        {% for section in result %}
+
+                            <td data-label="Section {{ section.section_no }}">
+
+                                {{ section.capacity }}
+
+                            </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <td><strong>Available Seats</strong></td>
+
+                        {% for section in result %}
+
+                            <td data-label="Section {{ section.section_no }}">
+
+                                {{ section.available_seats }}
+
+                            </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <td><strong>Status</strong></td>
+
+                        {% for section in result %}
+
+                            <td data-label="Section {{ section.section_no }}">
+
+                                {% if section.available_seats > 0 %}
+
+                                    <span class="available">Available</span>
+
+                                {% else %}
+
+                                    <span class="full">Full</span>
+
+                                {% endif %}
+
+                            </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% endif %}
+
+    <a class="back-button"
+       href="{{ url_for('course.details', code=course.code) }}">
+
+        Back to Course Details
+
+    </a>
+
+{% endblock %}

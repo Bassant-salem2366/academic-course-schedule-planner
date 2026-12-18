@@ -187,3 +187,57 @@ tbody tr:hover {
 .back-button:hover {
     background-color: #cbd5e1;
 }
+
+
+.eligibility-success {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 15px;
+    border-left: 5px solid #16a34a;
+    border-radius: 6px;
+}
+
+.eligibility-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    padding: 15px;
+    border-left: 5px solid #dc2626;
+    border-radius: 6px;
+}
+
+.eligibility-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+    padding: 15px;
+    border-left: 5px solid #d97706;
+    border-radius: 6px;
+}
+
+tbody tr.missing-rule {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+tbody tr.missing-rule:hover {
+    background-color: #fecaca;
+}
+
+
+.degree-progress-bar {
+    width: 100%;
+    height: 25px;
+    accent-color: #16a34a;
+}
+
+.in-progress {
+    color: #1e40af;
+    background-color: #dbeafe;
+    padding: 6px 12px;
+    border-radius: 5px;
+}
+
+details summary {
+    color: #142d4e;
+    cursor: pointer;
+    font-weight: bold;
+}

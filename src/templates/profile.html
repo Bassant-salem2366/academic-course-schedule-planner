@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <title>CourseCompass - Student Profile</title>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/navigation.css') }}">
+
 </head>
 <body>
-  <nav>
-    <a href="/student/dashboard">Dashboard</a> |
-    <a href="/student/profile">Profile & Academic Record</a> |
-    <a href="/logout">Logout</a>
-  </nav>
+  {% include "navigation.html" %}
   <hr>
 
   <h2>Student Profile</h2>

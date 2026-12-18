@@ -1,0 +1,147 @@
+.shared-nav {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+
+}
+
+.shared-nav a {
+
+    margin-left: 0;
+
+}
+
+.welcome-card {
+
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    border-left: 5px solid #142d4e;
+
+}
+
+.welcome-card h2 {
+
+    margin-top: 0;
+    margin-bottom: 10px;
+
+}
+
+.welcome-card p {
+
+    color: #475569;
+    font-size: 18px;
+
+}
+
+.dashboard-grid {
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+
+}
+
+.dashboard-card {
+
+    display: flex;
+    flex-direction: column;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    color: #142d4e;
+    text-decoration: none;
+    box-shadow: 0 3px 12px #00000010;
+
+}
+
+.dashboard-card:hover {
+
+    border-color: #142d4e;
+    background: #f8fafc;
+
+}
+
+.dashboard-card h3 {
+
+    margin-top: 0;
+    font-size: 21px;
+
+}
+
+.dashboard-card p {
+
+    color: #64748b;
+    line-height: 1.6;
+
+}
+
+.card-link {
+
+    display: block;
+    font-weight: bold;
+    margin-top: auto;
+    padding-top: 15px;
+
+}
+
+.faq-card {
+
+    background: white;
+    margin-bottom: 15px;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+
+}
+
+.faq-card summary {
+
+    cursor: pointer;
+    font-weight: bold;
+
+}
+
+.faq-card p {
+
+    color: #475569;
+    line-height: 1.7;
+
+}
+
+@media (max-width: 600px) {
+
+    main {
+        padding: 20px;
+    }
+
+    header {
+        padding: 20px;
+        gap: 20px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+.comparison-select {
+
+    flex: 1;
+    min-width: 130px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: white;
+
+}
+
+.search-form label {
+
+    align-self: center;
+
+}

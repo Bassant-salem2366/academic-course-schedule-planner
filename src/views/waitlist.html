@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Waitlist | CourseCompass</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/catalog.css') }}">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/navigation.css') }}">
+
+</head>
+
+<body>
+
+    <header>
+        <h1>CourseCompass</h1>
+
+        {% include "navigation.html" %}
+    </header>
+
+    <main>
+
+        <h2>Course Waitlist</h2>
+
+        {% for category, text in get_flashed_messages(
+            with_categories=true) %}
+
+            {% if category == "success" %}
+
+                <div class="eligibility-success">
+                    {{ text }}
+                </div>
+
+            {% else %}
+
+                <div class="eligibility-error">
+                    {{ text }}
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+
+
+        <!-- Join Waitlist -->
+
+        {% if selected_section and selected_section > 0 %}
+
+        <div class="details-card">
+
+            <h3>Join Waitlist</h3>
+
+            <p>
+                <strong>Section:</strong> {{ selected_section }}
+            </p>
+
+            {% if join_available %}
+
+            <form method="POST"
+                  class="search-form"
+                  action="{{ url_for('waitlist.waitlist') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <input type="hidden"
+                       name="section_no"
+                       value="{{ selected_section }}">
+
+                <button type="submit">Confirm Request</button>
+
+                <a href="/courses"
+                   class="back-button">Cancel</a>
+
+            </form>
+
+            {% else %}
+
+                <p class="eligibility-pending">
+                    Waitlist registration is currently unavailable.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- Student Waitlist Requests -->
+
+        <div class="details-card">
+
+            <h3>My Waitlist Requests</h3>
+
+            {% if message %}
+
+                <p class="eligibility-pending">
+                    {{ message }}
+                </p>
+
+            {% elif entries is not none %}
+
+                {% if entries %}
+
+                <div class="table-container">
+
+                    <table class="responsive-table">
+
+                        <thead>
+                            <tr>
+                                <th>Course Code</th>
+                                <th>Course Title</th>
+                                <th>Section</th>
+                                <th>Queue Position</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in entries %}
+
+                            <tr>
+                                <td data-label="Course Code">{{ item.courseCode }}</td>
+                                <td data-label="Course Title">{{ item.title }}</td>
+                                <td data-label="Section">{{ item.sectionNo }}</td>
+                                <td data-label="Queue Position">{{ item.position or "-" }}</td>
+                                <td data-label="Status">{{ item.status }}</td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                    <p>You have no waitlist requests.</p>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+        <a href="/courses" class="back-button">
+            Back to Course Catalog
+        </a>
+
+    </main>
+
+</body>
+
+</html>

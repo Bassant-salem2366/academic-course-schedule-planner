@@ -5,3 +5,11 @@ __pycache__/
 .env
 .DS_Store
 .vscode/
+
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+
+/tests/performance/results/
+/tests/performance/students.local.csv

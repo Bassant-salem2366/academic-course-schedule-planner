@@ -1,0 +1,102 @@
+# CourseCompass - Phase 5 Testing and Verification
+
+Student: Habiba Emam Fathi
+Student ID: 202510585
+Branch: phase5/habiba
+Date: 18 December 2026
+
+## 1. Implementation Summary
+
+- FR-07: Course eligibility and prerequisite validation.
+- FR-11: Degree progress and missing requirements.
+- FR-10: Waitlist interface and service integration points.
+- FR-18: Semester settings interface and validation.
+- FR-20: Section change detection and notification integration.
+- FR-15: PDF and ICS export and print-friendly timetable.
+- Student and administrator dashboards.
+- Shared navigation and FAQ.
+- Responsive design improvements.
+- GitHub Actions and Docker verification.
+
+## 2. Unit Testing Results
+
+| Component | Tests | Passed | Failed |
+|---|---:|---:|---:|
+| Prerequisites | 8 | 8 | 0 |
+| Course Controller | 4 | 4 | 0 |
+| Degree Progress | 7 | 7 | 0 |
+| Waitlist | 6 | 6 | 0 |
+| Semester Settings | 9 | 9 | 0 |
+| Section Changes | 10 | 10 | 0 |
+| Schedule Export | 10 | 10 | 0 |
+| Dashboard and FAQ | 8 | 8 | 0 |
+| Total | 62 | 62 | 0 |
+
+Testing tools:
+- pytest
+- unittest.mock
+- Flask test client
+
+Command:
+python -m pytest tests/unit -v
+
+All 62 tests passed on macOS and GitHub Actions on Linux.
+Database-dependent operations were mocked where required.
+
+## 3. CI/CD and Docker
+
+GitHub Actions automated dependency installation and unit testing.
+Docker image build and Flask application startup were verified.
+
+Final verified results:
+- Unit tests: 62 passed.
+- Docker build: Passed.
+- Container startup: Passed.
+- FAQ endpoint: HTTP 200.
+
+Evidence:
+https://github.com/Bassant-salem2366/academic-course-schedule-planner/actions/runs/50235314407
+
+## 4. Non-Functional Requirements
+
+NFR-03 - Usability:
+Responsive dashboards, shared navigation and mobile
+table layouts were implemented.
+
+Manual mobile registration testing and the three-click
+acceptance criterion still require verification.
+
+NFR-06 - Compatibility:
+The application passed automated tests on macOS and Linux.
+
+Manual compatibility testing on Chrome, Firefox, Edge
+and Safari remains pending.
+
+## 5. Team Integration Handoff
+
+The following configuration providers must be connected
+to the team data and registration functions:
+
+- DEGREE_PROGRESS_PROVIDER
+- WAITLIST_LIST_PROVIDER
+- WAITLIST_JOIN_PROVIDER
+- SEMESTER_SETTINGS_GET_PROVIDER
+- SEMESTER_SETTINGS_SAVE_PROVIDER
+- SECTION_CHANGE_PROVIDER
+- SCHEDULE_EXPORT_PROVIDER
+
+Actual corequisite schedule validation, notification delivery,
+database persistence and complete registration workflows require
+integrated testing with the other team members.
+
+No SQL or database schema modifications were made
+as part of Habiba's Phase 5 implementation.
+
+## 6. Conclusion
+
+The assigned application logic, interface components and automated
+verification have been implemented and tested.
+
+Final system acceptance requires team integration and
+manual usability and browser compatibility testing.
+
