@@ -117,6 +117,11 @@ def create_app(config_name=None):
         PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
         SCHEDULE_EXPORT_PROVIDER=_schedule_export_provider,
     )
+    from src.repositories.bassant_repositories import SqlFavoriteRepository
+    app.config["FAVORITES_REPOSITORY"] = SqlFavoriteRepository()
+    from src.models.waitlist_model import list_waitlist, join_waitlist
+    app.config["WAITLIST_LIST_PROVIDER"] = list_waitlist
+    app.config["WAITLIST_JOIN_PROVIDER"] = join_waitlist
 
     secret_key = os.getenv("SECRET_KEY")
 
