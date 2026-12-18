@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>CourseCompass - GPA Calculator</title>
-
-<link rel="stylesheet"
-      href="{{ url_for('static', filename='css/navigation.css') }}">
-
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}">
 </head>
 <body>
   {% include "navigation.html" %}
@@ -51,6 +48,29 @@
 
   {% if summary.projected_gpa is not none %}
     <p style="color: green;"><strong>Projected Cumulative GPA:</strong> {{ summary.projected_gpa }}</p>
+  {% endif %}
+
+  <hr>
+  <h3>Target GPA Calculator</h3>
+  <form method="POST">
+    <input type="hidden" name="action" value="target">
+    <div>
+      Target Cumulative GPA (0.0 - 4.0):
+      <input type="number" name="target_gpa" step="0.01" min="0" max="4" required placeholder="e.g. 3.50">
+    </div><br>
+    <div>
+      Remaining Credit Hours:
+      <input type="number" name="remaining_credits" min="1" max="150" required placeholder="e.g. 30">
+    </div><br>
+    <button type="submit">Calculate Required GPA</button>
+  </form>
+
+  {% if target_result %}
+    {% if target_result.status in ('achievable', 'already_met') %}
+      <p style="color: green;"><strong>{{ target_result.message }}</strong></p>
+    {% else %}
+      <p style="color: red;"><strong>{{ target_result.message }}</strong></p>
+    {% endif %}
   {% endif %}
 </body>
 </html>
