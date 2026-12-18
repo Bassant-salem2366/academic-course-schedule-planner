@@ -138,3 +138,15 @@ body{
   color:#7c6877;
   margin:10px 0 0;
 }
+
+.export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.export-actions a {
+    display: inline-block;
+    text-decoration: none;
+}
