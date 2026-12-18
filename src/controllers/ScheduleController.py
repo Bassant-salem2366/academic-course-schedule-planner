@@ -1,6 +1,7 @@
 from models.ScheduleConflict import ScheduleConflict
 from models.RegistrationPolicy import RegistrationPolicy
 
+
 def _to_minutes(time_value):
     """Convert time into minutes since midnight."""
     if isinstance(time_value, int):
@@ -17,6 +18,41 @@ class ScheduleController:
 
     def __init__(self, policy=None):
         self.policy = policy
+
+    # FR-07: Add Course to Draft
+    def add_course_to_draft(self, draft, section):
+        if section is None:
+            return {
+                "added": False,
+                "message": "Section not found",
+                "draft": draft,
+                "total_credits": draft.total_credits(),
+            }
+
+        if not section.has_available_seat():
+            return {
+                "added": False,
+                "full": True,
+                "message": f"Section {section.section_id} is full. You can join the waitlist.",
+                "draft": draft,
+                "total_credits": draft.total_credits(),
+            }
+
+        added = draft.add_section(section)
+        if not added:
+            return {
+                "added": False,
+                "message": f"Section {section.section_id} is already in your draft",
+                "draft": draft,
+                "total_credits": draft.total_credits(),
+            }
+
+        return {
+            "added": True,
+            "message": f"Added section {section.section_id} to draft",
+            "draft": draft,
+            "total_credits": draft.total_credits(),
+        }
 
     def remove_course_from_draft(self, draft, section_id):
 

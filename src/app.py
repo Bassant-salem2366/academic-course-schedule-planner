@@ -2,7 +2,7 @@ import os
 import sys
 import secrets
 
-from datetime import timedelta
+from datetime import date, timedelta
 from flask import Flask
 from jinja2 import ChoiceLoader, FileSystemLoader
 
@@ -31,7 +31,62 @@ from src.controllers.semester_controller import semester_bp
 from src.controllers.export_controller import export_bp
 from src.controllers.favorites_controller import favorites_bp
 from src.controllers.comparison_controller import comparison_bp
+from db import get_connection
 
+
+def _schedule_export_provider(student_no, schedule_type):
+    """Load draft or confirmed sections from DB for PDF, ICS, and Print exports."""
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        student_id = str(student_no)
+
+        if schedule_type == "draft":
+            cursor.execute(
+                """
+                SELECT s.CourseCode, s.SectionId, s.DayOfWeek, s.StartTime, s.EndTime
+                FROM dbo.ScheduleDrafts d
+                JOIN dbo.ScheduleDraftItems i ON d.DraftId = i.DraftId
+                JOIN dbo.CourseSections s ON i.SectionId = s.SectionId
+                WHERE d.StudentId = ?
+                """,
+                (student_id,),
+            )
+        else:
+            cursor.execute(
+                """
+                SELECT s.CourseCode, s.SectionId, s.DayOfWeek, s.StartTime, s.EndTime
+                FROM dbo.Enrollments e
+                JOIN dbo.CourseSections s ON e.SectionId = s.SectionId
+                WHERE e.StudentId = ? AND e.Status = 'CONFIRMED'
+                """,
+                (student_id,),
+            )
+
+        rows = cursor.fetchall()
+        sections = [
+            {
+                "course_code": r[0],
+                "section_id": r[1],
+                "day": r[2],
+                "start_time": r[3],
+                "end_time": r[4],
+                "room": "TBA",
+                "instructor": "TBA",
+            }
+            for r in rows
+        ]
+
+        start_date = date.today()
+        end_date = start_date + timedelta(days=105)
+
+        return {
+            "sections": sections,
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+        }
+    finally:
+        conn.close()
 
 
 def create_app(config_name=None):
@@ -59,7 +114,8 @@ def create_app(config_name=None):
     app.config.update(
         DEBUG=(config_name == "development"),
         TESTING=(config_name == "testing"),
-        PERMANENT_SESSION_LIFETIME=timedelta(minutes=30)
+        PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
+        SCHEDULE_EXPORT_PROVIDER=_schedule_export_provider,
     )
 
     secret_key = os.getenv("SECRET_KEY")

@@ -10,7 +10,7 @@ from models.CourseSection import CourseSection
 from models.Enrollment import Enrollment
 from models.RegistrationPolicy import RegistrationPolicy
 from models.ScheduleDraft import ScheduleDraft
-from models.profile_model import get_student_profile
+from models.profile_model import get_student_profile, get_completed_courses
 
 timetable_bp = Blueprint("timetable", __name__)
 
@@ -39,6 +39,8 @@ def check_student():
         abort(403)
 
     g.student_id = str(student["studentNO"])
+    g.user_id = session["userID"]
+    g.student_email = student.get("universityEmail")
 
 
 def load_state_from_db(student_id):
@@ -135,10 +137,19 @@ def index():
         active_draft.sections
     )
 
+    conflict_section_ids = set()
+    for c in conflicts:
+        conflict_section_ids.add(c.section_a.section_id)
+        conflict_section_ids.add(c.section_b.section_id)
+
     credit_status = schedule_controller.validate_credit_hours(
         active_draft,
         policy=active_policy
     )
+
+    full_section_ids = {
+        s.section_id for s in active_draft.sections if not s.has_available_seat()
+    }
 
     if "timetable_csrf" not in session:
         session["timetable_csrf"] = secrets.token_urlsafe(32)
@@ -148,12 +159,30 @@ def index():
         draft=active_draft,
         policy=active_policy,
         conflicts=conflicts,
+        conflict_section_ids=conflict_section_ids,
+        full_section_ids=full_section_ids,
         credit_status=credit_status,
         enrollments=active_enrollments,
         message=session.pop("timetable_message", None),
         message_ok=session.pop("timetable_message_ok", True),
         csrf_token=session["timetable_csrf"]
     )
+
+
+# FR-07: Add Course Section to Draft
+@timetable_bp.route("/draft/add/<section_id>", methods=["POST"])
+def add_draft_course(section_id):
+
+    registration_controller = RegistrationController()
+    result = registration_controller.add_to_draft_db(
+        g.student_id,
+        section_id
+    )
+
+    session["timetable_message"] = result["message"]
+    session["timetable_message_ok"] = result["success"]
+
+    return redirect(url_for("timetable.index"))
 
 
 @timetable_bp.route("/draft/remove/<section_id>", methods=["POST"])
@@ -214,36 +243,14 @@ def register_route():
     )
 
     if not active_draft.sections:
-
         session["timetable_message"] = "Schedule draft is empty"
         session["timetable_message_ok"] = False
-
         return redirect(url_for("timetable.index"))
 
-    conflicts = schedule_controller.detect_time_conflicts(
-        active_draft.sections
-    )
-
-    if conflicts:
-
-        session["timetable_message"] = (
-            "Cannot register because schedule has time conflicts"
-        )
-        session["timetable_message_ok"] = False
-
-        return redirect(url_for("timetable.index"))
-
-    credit_check = schedule_controller.validate_credit_hours(
-        active_draft,
-        policy=active_policy
-    )
-
-    if not credit_check["valid"]:
-
-        session["timetable_message"] = credit_check["message"]
-        session["timetable_message_ok"] = False
-
-        return redirect(url_for("timetable.index"))
+    try:
+        completed_courses = get_completed_courses(g.student_id)
+    except Exception:
+        completed_courses = []
 
     registration_controller = RegistrationController(
         policy=active_policy,
@@ -251,7 +258,28 @@ def register_route():
     )
 
     result = registration_controller.register_schedule_db(
-        g.student_id
+        g.student_id,
+        completed_courses=completed_courses,
+        user_id=g.user_id,
+        recipient_email=g.student_email,
+    )
+
+    session["timetable_message"] = result["message"]
+    session["timetable_message_ok"] = result["success"]
+
+    return redirect(url_for("timetable.index"))
+
+
+# FR-14: Drop Confirmed Course
+@timetable_bp.route("/enrollment/drop/<section_id>", methods=["POST"])
+def drop_course_route(section_id):
+
+    registration_controller = RegistrationController()
+    result = registration_controller.drop_course_db(
+        g.student_id,
+        section_id,
+        user_id=g.user_id,
+        recipient_email=g.student_email,
     )
 
     session["timetable_message"] = result["message"]
