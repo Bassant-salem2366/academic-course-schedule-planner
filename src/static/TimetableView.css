@@ -150,3 +150,35 @@ body{
     display: inline-block;
     text-decoration: none;
 }
+
+.row-conflict {
+    background-color: #fff0f5;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.badge-conflict {
+    background: #fdebec;
+    color: #8f1d2c;
+}
+
+.badge-full {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.waitlist-link {
+    display: inline-block;
+    font-size: 0.8rem;
+    color: #c2185b;
+    font-weight: 600;
+    text-decoration: underline;
+    margin-left: 4px;
+}

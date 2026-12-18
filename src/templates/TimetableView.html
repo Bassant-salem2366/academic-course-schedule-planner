@@ -13,9 +13,8 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='TimetableView.css') }}">
 
-
-<link rel="stylesheet"
-      href="{{ url_for('static', filename='css/navigation.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/navigation.css') }}">
 
 </head>
 
@@ -32,29 +31,23 @@
                 <h1>Schedule Draft & Registration</h1>
 
                 <p class="subtitle">
-
                     Student ID:
                     <strong>{{ draft.student_id }}</strong>
-
                 </p>
 
             </div>
 
-            <div class="credit-badge">
+            <div class="credit-badge" aria-live="polite">
 
                 <span>
-
                     Credits:
                     <strong>{{ credit_status.total_credits }}</strong>
-
                 </span>
 
                 {% if policy %}
-
                 <small>
                     (Allowed: {{ policy.min_credits }}–{{ policy.max_credits }})
                 </small>
-
                 {% endif %}
 
             </div>
@@ -62,47 +55,34 @@
         </header>
 
         {% if message %}
-
-        <div class="alert {{ 'alert-success' if message_ok else 'alert-error' }}">
-
+        <div class="alert {{ 'alert-success' if message_ok else 'alert-error' }}"
+             role="alert"
+             aria-live="polite">
             {{ message }}
-
         </div>
-
         {% endif %}
 
 
         {% if policy and not credit_status.valid %}
-
-        <div class="alert alert-error">
-
+        <div class="alert alert-error" role="alert">
             <strong>Credit Limit Warning (FR-12):</strong>
-
             {{ credit_status.message }}
-
         </div>
-
         {% endif %}
 
 
         {% if conflicts %}
-
-        <section class="panel conflict-panel">
+        <section class="panel conflict-panel" role="alert">
 
             <h2>Time Conflicts Detected (FR-09)</h2>
 
             <ul>
-
                 {% for c in conflicts %}
-
                 <li>{{ c }}</li>
-
                 {% endfor %}
-
             </ul>
 
         </section>
-
         {% endif %}
 
 
@@ -121,10 +101,9 @@
 
                     <button type="submit"
                             class="btn btn-primary"
-                            {% if not draft.sections %}disabled{% endif %}>
-
+                            {% if not draft.sections or conflicts or (policy and not credit_status.valid) %}disabled{% endif %}
+                            aria-label="Register current schedule draft">
                         Register Schedule (Atomic)
-
                     </button>
 
                 </form>
@@ -140,27 +119,21 @@
                    href="{{ url_for('export.schedule_export',
                    schedule_type='draft',
                    file_type='pdf') }}">
-
                     Export PDF
-
                 </a>
 
                 <a class="btn btn-primary"
                    href="{{ url_for('export.schedule_export',
                    schedule_type='draft',
                    file_type='ics') }}">
-
                     Export ICS
-
                 </a>
 
                 <a class="btn btn-primary"
                    href="{{ url_for('export.schedule_export',
                    schedule_type='draft',
                    file_type='print') }}">
-
                     Print
-
                 </a>
 
             </div>
@@ -168,9 +141,7 @@
             <table class="timetable-table responsive-table">
 
                 <thead>
-
                     <tr>
-
                         <th>Code</th>
                         <th>Course</th>
                         <th>Section</th>
@@ -178,17 +149,18 @@
                         <th>Time</th>
                         <th>Credits</th>
                         <th>Seats</th>
+                        <th>Status</th>
                         <th>Action</th>
-
                     </tr>
-
                 </thead>
 
                 <tbody>
 
                     {% for sec in draft.sections %}
+                    {% set is_conflict = conflict_section_ids and (sec.section_id in conflict_section_ids) %}
+                    {% set is_full = full_section_ids and (sec.section_id in full_section_ids) %}
 
-                    <tr>
+                    <tr class="{{ 'row-conflict' if is_conflict else '' }}">
 
                         <td data-label="Code">{{ sec.course_code }}</td>
 
@@ -206,6 +178,21 @@
                             {{ sec.enrolled_count }} / {{ sec.capacity }}
                         </td>
 
+                        <td data-label="Status">
+                            {% if is_conflict %}
+                                <span class="badge badge-conflict">Conflict</span>
+                            {% endif %}
+                            {% if is_full %}
+                                <span class="badge badge-full">Full</span>
+                                <a class="waitlist-link"
+                                   href="{{ url_for('waitlist.waitlist') }}">
+                                    Join Waitlist
+                                </a>
+                            {% elif not is_conflict %}
+                                <span class="status-pill">Ready</span>
+                            {% endif %}
+                        </td>
+
                         <td data-label="Action">
 
                             <form method="POST"
@@ -217,10 +204,9 @@
                                        value="{{ csrf_token }}">
 
                                 <button type="submit"
-                                        class="btn btn-danger">
-
+                                        class="btn btn-danger"
+                                        aria-label="Remove section {{ sec.section_id }} from draft">
                                     Remove
-
                                 </button>
 
                             </form>
@@ -238,9 +224,8 @@
             {% else %}
 
             <p class="empty-state">
-
-                Your schedule draft is currently empty.
-
+                Your schedule draft is currently empty. Add courses from the
+                <a href="/courses">Course Catalog</a>.
             </p>
 
             {% endif %}
@@ -260,63 +245,85 @@
                    href="{{ url_for('export.schedule_export',
                    schedule_type='registered',
                    file_type='pdf') }}">
-
                     Export PDF
-
                 </a>
 
                 <a class="btn btn-primary"
                    href="{{ url_for('export.schedule_export',
                    schedule_type='registered',
                    file_type='ics') }}">
-
                     Export ICS
-
                 </a>
 
                 <a class="btn btn-primary"
                    href="{{ url_for('export.schedule_export',
                    schedule_type='registered',
                    file_type='print') }}">
-
                     Print
-
                 </a>
 
             </div>
 
-            <ul class="enrollment-list">
+            <table class="timetable-table responsive-table">
 
-                {% for enr in enrollments %}
+                <thead>
+                    <tr>
+                        <th>Section</th>
+                        <th>Credits</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-                <li>
+                <tbody>
 
-                    <span>
+                    {% for enr in enrollments %}
 
-                        Section <strong>{{ enr.section_id }}</strong>
+                    <tr>
+                        <td data-label="Section">
+                            <strong>{{ enr.section_id }}</strong>
+                        </td>
 
-                        ({{ enr.credits }} cr)
+                        <td data-label="Credits">{{ enr.credits }} cr</td>
 
-                    </span>
+                        <td data-label="Status">
+                            <span class="status-pill">{{ enr.status }}</span>
+                        </td>
 
-                    <span class="status-pill">
+                        <td data-label="Action">
+                            {% if enr.status == 'Confirmed' %}
+                            <form method="POST"
+                                  action="{{ url_for('timetable.drop_course_route',
+                                  section_id=enr.section_id) }}"
+                                  onsubmit="return confirm('Are you sure you want to drop section {{ enr.section_id }}?');">
 
-                        {{ enr.status }}
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token }}">
 
-                    </span>
+                                <button type="submit"
+                                        class="btn btn-danger"
+                                        aria-label="Drop section {{ enr.section_id }}">
+                                    Drop Course
+                                </button>
 
-                </li>
+                            </form>
+                            {% else %}
+                            <span>—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
 
-                {% endfor %}
+                    {% endfor %}
 
-            </ul>
+                </tbody>
+
+            </table>
 
             {% else %}
 
             <p class="empty-state">
-
                 No confirmed enrollments yet.
-
             </p>
 
             {% endif %}
