@@ -1,0 +1,65 @@
+@startuml rahma_class_diagram
+skinparam classAttributeIconSize 0
+package "Controllers" {
+    class ScheduleController {
+        - policy: RegistrationPolicy
+        + add_course_to_draft(draft, section)
+        + remove_course_from_draft(draft, section_id)
+        + detect_time_conflicts(sections)
+        + suggest_alternative_sections(selected, draft, available)
+        + validate_credit_hours(draft, policy)
+    }
+    class RegistrationController {
+        - policy: RegistrationPolicy
+        - schedule_controller: ScheduleController
+        + check_draft_eligibility(draft, prereqs, completed)
+        + add_to_draft_db(student_id, section_id)
+        + register_schedule(draft, enrollments, ...)
+        + register_schedule_db(student_id, ...)
+        + drop_course(student_id, section_id, enrollments, ...)
+        + drop_course_db(student_id, section_id, ...)
+    }
+}
+package "Repositories (1C)" {
+    interface ScheduleDraftRepository {
+        + get_draft_sections(student_id)
+        + add_section(student_id, section_id)
+        + remove_section(student_id, section_id)
+        + clear_draft(student_id, cursor)
+    }
+    interface RegistrationPolicyRepository {
+        + get_active_policy(cursor)
+    }
+    interface EnrollmentRepository {
+        + get_enrollments(student_id)
+        + get_registration_history(student_id)
+        + enroll_with_transaction(student_id, sections)
+        + drop_with_transaction(student_id, section_id)
+    }
+    interface WaitlistRepository {
+        + list_requests(student_id)
+        + cancel_request(student_id, section_id)
+    }
+    class SqlScheduleDraftRepository
+    class SqlRegistrationPolicyRepository
+    class SqlEnrollmentRepository
+    class SqlWaitlistRepository
+}
+package "Models" {
+    class CourseSection
+    class ScheduleDraft
+    class Enrollment
+    class RegistrationPolicy
+}
+ScheduleDraftRepository <|.. SqlScheduleDraftRepository
+RegistrationPolicyRepository <|.. SqlRegistrationPolicyRepository
+EnrollmentRepository <|.. SqlEnrollmentRepository
+WaitlistRepository <|.. SqlWaitlistRepository
+RegistrationController --> ScheduleController
+RegistrationController ..> ScheduleDraftRepository
+RegistrationController ..> RegistrationPolicyRepository
+RegistrationController ..> EnrollmentRepository
+RegistrationController ..> WaitlistRepository
+ScheduleController --> RegistrationPolicy
+ScheduleDraft "1" *-- "*" CourseSection
+@enduml
