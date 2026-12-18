@@ -1,0 +1,47 @@
+@startuml
+
+actor Student
+
+boundary "Timetable View" as View
+
+control "Export Controller" as Controller
+
+participant "Schedule Export Provider" as Provider
+
+participant "ScheduleExporter" as Exporter
+
+participant "PDFExportStrategy" as PDF
+
+participant "ICSExportStrategy" as ICS
+
+Student -> View: Select export format
+
+View -> Controller: Request schedule export
+
+Controller -> Provider: Get schedule data
+
+Provider --> Controller: Schedule data
+
+alt PDF selected
+
+    Controller -> Exporter: Use PDFExportStrategy
+
+    Exporter -> PDF: export(data, schedule_type)
+
+    PDF --> Exporter: PDF output
+
+else ICS selected
+
+    Controller -> Exporter: Use ICSExportStrategy
+
+    Exporter -> ICS: export(data, schedule_type)
+
+    ICS --> Exporter: ICS output
+
+end
+
+Exporter --> Controller: Output file
+
+Controller --> Student: Download file
+
+@enduml

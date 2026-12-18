@@ -1,0 +1,45 @@
+@startuml
+
+actor User
+
+boundary "Login Page" as View
+
+control "Auth Controller" as Controller
+
+participant "User Model" as Model
+
+participant "Dashboard" as Dashboard
+
+User -> View: Enter credentials
+
+View -> Controller: POST /login
+
+Controller -> Model: authenticate_user()
+
+Model --> Controller: User or error
+
+alt Valid credentials
+
+    Controller -> Controller: Create session
+
+    alt Administrator
+
+        Controller -> Dashboard: Redirect to admin dashboard
+
+    else Student
+
+        Controller -> Dashboard: Redirect to student dashboard
+
+    end
+
+    Dashboard --> User: Display dashboard
+
+else Invalid credentials
+
+    Controller -> View: Display login error
+
+    View --> User: Error message
+
+end
+
+@enduml

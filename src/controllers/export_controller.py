@@ -1,11 +1,15 @@
-from io import BytesIO
-from datetime import date
 from flask import Blueprint, session, abort
 from flask import current_app, send_file, render_template
+
 from models.profile_model import get_student_profile
-from src.services.schedule_export import export_pdf
-from src.services.schedule_export import export_ics
+
 from src.services.schedule_export import format_time
+
+from src.services.export_strategy import (
+    PDFExportStrategy,
+    ICSExportStrategy,
+    ScheduleExporter
+)
 
 
 export_bp = Blueprint("export", __name__)
@@ -65,47 +69,45 @@ def schedule_export(schedule_type, file_type):
 
         abort(404, "No schedule available.")
 
-    sections = data["sections"]
+    if file_type == "print":
 
-    if file_type == "pdf":
-
-        output = export_pdf(sections, schedule_type)
-
-        return send_file(
-            output,
-            mimetype="application/pdf",
-            as_attachment=True,
-            download_name=schedule_type + "_schedule.pdf"
+        return render_template(
+            "schedule_export.html",
+            sections=data["sections"],
+            schedule_type=schedule_type,
+            format_time=format_time
         )
 
-    if file_type == "ics":
+    strategies = {
+        "pdf": PDFExportStrategy(),
+        "ics": ICSExportStrategy()
+    }
 
-        start_date = date.fromisoformat(
-            str(data["start_date"])
+    strategy = strategies[file_type]
+
+    exporter = ScheduleExporter(strategy)
+
+    try:
+
+        output = exporter.export(data, schedule_type)
+
+    except (KeyError, ValueError, TypeError):
+
+        current_app.logger.exception(
+            "Invalid schedule export data."
         )
 
-        end_date = date.fromisoformat(
-            str(data["end_date"])
-        )
+        abort(503, "Schedule export data is invalid.")
 
-        output = export_ics(
-            sections,
-            start_date,
-            end_date
+    return send_file(
+        output,
+        mimetype=strategy.mimetype,
+        as_attachment=True,
+        download_name=(
+            schedule_type
+            + "_schedule"
+            + strategy.extension
         )
-
-        return send_file(
-            BytesIO(output),
-            mimetype="text/calendar",
-            as_attachment=True,
-            download_name=schedule_type + "_schedule.ics"
-        )
-
-    return render_template(
-        "schedule_export.html",
-        sections=sections,
-        schedule_type=schedule_type,
-        format_time=format_time
     )
 
 

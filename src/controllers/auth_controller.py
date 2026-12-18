@@ -93,6 +93,11 @@ def student_dashboard():
             "endpoint": "waitlist.waitlist"
         },
         {
+            "title": "Favorite Courses",
+            "description": "Save courses you are interested in.",
+            "endpoint": "favorites.favorite_courses"
+        },
+        {
             "title": "FAQ",
             "description": "Find answers to common questions.",
             "endpoint": "auth.faq"
