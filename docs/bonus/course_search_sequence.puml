@@ -1,0 +1,29 @@
+@startuml
+
+actor Student
+
+boundary "Course Catalog" as View
+
+control "Course Controller" as Controller
+
+participant "AcademicDataRepository" as Repository
+
+participant "Course Model" as Model
+
+Student -> View: Enter search keyword
+
+View -> Controller: GET /courses?q=keyword
+
+Controller -> Repository: get_catalog(search)
+
+Repository -> Model: get_catalog(search)
+
+Model --> Repository: semester, courses
+
+Repository --> Controller: semester, courses
+
+Controller -> View: render_template()
+
+View --> Student: Display search results
+
+@enduml

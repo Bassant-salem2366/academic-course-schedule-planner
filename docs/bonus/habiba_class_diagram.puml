@@ -1,0 +1,124 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+package "Controllers" {
+
+    class CourseController <<module>> {
+        +catalog()
+        +details(code)
+    }
+
+    class ProgressController <<module>> {
+        +degree_progress()
+    }
+
+    class FavoritesController <<module>> {
+        +favorite_courses()
+    }
+
+    class ComparisonController <<module>> {
+        +compare(code)
+    }
+
+    class ExportController <<module>> {
+        +schedule_export(schedule_type, file_type)
+    }
+}
+
+package "Repositories" {
+
+    class AcademicRepository {
+        +get_catalog(search)
+        +get_course_details(code)
+        +get_student_profile(user_id)
+        +get_completed_courses(student_id)
+    }
+
+    class AcademicDataRepository {
+        +get_catalog(search)
+        +get_course_details(code)
+        +get_student_profile(user_id)
+        +get_completed_courses(student_id)
+    }
+
+    class FavoriteRepository {
+        +list_favorites(student_id)
+        +add_favorite(student_id, course_code)
+        +remove_favorite(student_id, course_code)
+    }
+}
+
+package "Services" {
+
+    class Prerequisites <<module>> {
+        +check_eligibility()
+    }
+
+    class DegreeProgress <<module>> {
+        +calculate_credit_progress()
+        +get_degree_progress()
+    }
+
+    class Favorites <<module>> {
+        +validate_course_code()
+        +is_favorite()
+    }
+
+    class SectionComparison <<module>> {
+        +group_sections(rows)
+        +compare_sections(sections, first, second)
+    }
+
+    class ExportStrategy {
+        +export(data, schedule_type)
+    }
+
+    class PDFExportStrategy {
+        +export(data, schedule_type)
+    }
+
+    class ICSExportStrategy {
+        +export(data, schedule_type)
+    }
+
+    class ScheduleExporter {
+        -strategy
+        +export(data, schedule_type)
+    }
+}
+
+package "Models" {
+
+    class CourseModel <<module>>
+
+    class ProfileModel <<module>>
+}
+
+AcademicRepository <|-- AcademicDataRepository
+
+AcademicDataRepository ..> CourseModel
+AcademicDataRepository ..> ProfileModel
+
+CourseController ..> AcademicRepository
+CourseController ..> Prerequisites
+
+ProgressController ..> AcademicRepository
+ProgressController ..> DegreeProgress
+
+FavoritesController ..> FavoriteRepository
+FavoritesController ..> AcademicRepository
+FavoritesController ..> Favorites
+
+ComparisonController ..> AcademicRepository
+ComparisonController ..> SectionComparison
+
+ExportController ..> ScheduleExporter
+ExportController ..> ProfileModel
+
+ExportStrategy <|-- PDFExportStrategy
+ExportStrategy <|-- ICSExportStrategy
+
+ScheduleExporter --> ExportStrategy
+
+@enduml

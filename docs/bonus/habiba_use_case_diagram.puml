@@ -1,0 +1,23 @@
+@startuml
+
+left to right direction
+
+actor Student
+
+rectangle CourseCompass {
+
+    usecase "View Favorite Courses" as UC1
+
+    usecase "Add Favorite Course" as UC2
+
+    usecase "Remove Favorite Course" as UC3
+
+    usecase "Compare Course Sections" as UC4
+}
+
+Student -- UC1
+Student -- UC2
+Student -- UC3
+Student -- UC4
+
+@enduml
