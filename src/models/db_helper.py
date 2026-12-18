@@ -1,12 +1,8 @@
-import pyodbc
+try:
+    from src.db import build_connection_string, get_connection
+except ImportError:
+    from db import build_connection_string, get_connection
 
-CONN_STR = (
-    "DRIVER={ODBC Driver 17 for SQL Server};"
-    "SERVER=(localdb)\\MSSQLLocalDB;"
-    "DATABASE=CourseCompassDB;"
-    "Trusted_Connection=yes;"
-    "TrustServerCertificate=yes;"
-)
+CONN_STR = build_connection_string()
 
-def get_connection():
-    return pyodbc.connect(CONN_STR)
+__all__ = ["CONN_STR", "get_connection"]
