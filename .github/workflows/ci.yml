@@ -45,7 +45,6 @@ jobs:
       - name: Run unit tests
         run: python -m pytest tests/unit -v
 
-
   docker-check:
 
     needs: unit-tests
@@ -67,9 +66,14 @@ jobs:
 
       - name: Verify Flask application
         run: |
-          curl --fail --retry 10 --retry-connrefused \
-          --retry-delay 2 http://127.0.0.1:5000/faq
+          curl --fail --retry 15 --retry-all-errors \
+          --retry-delay 2 --max-time 5 \
+          http://127.0.0.1:5000/faq
+
+      - name: Display container logs
+        if: always()
+        run: docker logs coursecompass-check || true
 
       - name: Stop container
         if: always()
-        run: docker rm -f coursecompass-check || true        
+        run: docker rm -f coursecompass-check || true
