@@ -36,7 +36,6 @@
             Back to Course Catalog
         </a>
         <h2>{{ course.title }}</h2>
-        <!-- Course Information -->
         <div class="details-card">
             <h3>Course Information</h3>
             <p>
@@ -60,7 +59,6 @@
                 {{ course.description or "No description available." }}
             </p>
         </div>
-        <!-- Prerequisites -->
         <div class="details-card">
             <h3>Prerequisites and Corequisites</h3>
             {% if prerequisites %}
@@ -92,7 +90,6 @@
             <p>No prerequisites or corequisites required.</p>
             {% endif %}
         </div>
-        <!-- Course Sections -->
         <div class="details-card">
             <h3>Course Sections</h3>
             {% if course.CourseStatus == "Archived" %}
@@ -137,11 +134,8 @@
                                    if section.endTime else "-" }}
                             </td>
                             <td>{{ section.capacity }}</td>
-
                             <td>{{ section.availableSeats }}</td>
-
                             <td>
-
                                 {% if section.availableSeats > 0 %}
                                 <span class="available">
                                     Available
@@ -154,6 +148,7 @@
                             </td>
                             {% if session.get("role") == "Student" %}
                             <td>
+                                {% if section.availableSeats > 0 %}
                                 <form method="POST"
                                       action="{{ url_for('timetable.add_draft_course', section_id=section.sectionId) }}">
                                     <input type="hidden"
@@ -164,9 +159,20 @@
                                            value="{{ url_for('timetable.index') }}">
                                     <button type="submit">Add to Draft</button>
                                 </form>
+                                {% else %}
+                                <form method="POST"
+                                      action="{{ url_for('timetable.join_waitlist', section_id=section.sectionId) }}">
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ session.get('timetable_csrf', '') }}">
+                                    <input type="hidden"
+                                           name="next"
+                                           value="{{ url_for('timetable.index') }}">
+                                    <button type="submit">Join Waitlist</button>
+                                </form>
+                                {% endif %}
                             </td>
                             {% endif %}
-
                         </tr>
                         {% endfor %}
                     </tbody>

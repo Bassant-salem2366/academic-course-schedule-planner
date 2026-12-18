@@ -6,45 +6,47 @@ except ImportError:
 from models.Enrollment import Enrollment
 from controllers.ScheduleController import ScheduleController
 
+
 class RegistrationController:
-    def __init__(self,policy=None,schedule_controller=None):
-        self.policy=policy
-        self.schedule_controller=(
+    def __init__(self, policy=None, schedule_controller=None):
+        self.policy = policy
+        self.schedule_controller = (
             schedule_controller
             if schedule_controller is not None
             else ScheduleController(policy=policy)
         )
-    def register_schedule(self,draft,enrollments,policy=None):
-        active_policy=policy if policy is not None else self.policy
+
+    def register_schedule(self, draft, enrollments, policy=None):
+        active_policy = policy if policy is not None else self.policy
         if not draft.sections:
-            return{
-                "success":False,
-                "message":"Schedule draft is empty",
-                "enrollments":[],
+            return {
+                "success": False,
+                "message": "Schedule draft is empty",
+                "enrollments": [],
             }
-        conflicts=self.schedule_controller.detect_time_conflicts(draft.sections)
+        conflicts = self.schedule_controller.detect_time_conflicts(draft.sections)
         if conflicts:
-            return{
-                "success":False,
-                "message":"Cannot register because schedule has time conflicts",
-                "conflicts":conflicts,
-                "enrollments":[],
+            return {
+                "success": False,
+                "message": "Cannot register because schedule has time conflicts",
+                "conflicts": conflicts,
+                "enrollments": [],
             }
-        credit_check=self.schedule_controller.validate_credit_hours(
-            draft,policy=active_policy
+        credit_check = self.schedule_controller.validate_credit_hours(
+            draft, policy=active_policy
         )
         if not credit_check["valid"]:
-            return{
-                "success":False,
-                "message":credit_check["message"],
-                "enrollments":[],
+            return {
+                "success": False,
+                "message": credit_check["message"],
+                "enrollments": [],
             }
-        reserved_sections=[]
-        created_enrollments=[]
-        existing_section_ids={
+        reserved_sections = []
+        created_enrollments = []
+        existing_section_ids = {
             e.section_id
             for e in enrollments
-            if e.student_id==draft.student_id and e.status=="Confirmed"
+            if e.student_id == draft.student_id and e.status == "Confirmed"
         }
         try:
             for section in draft.sections:
@@ -54,7 +56,7 @@ class RegistrationController:
                     )
                 section.reserve_seat()
                 reserved_sections.append(section)
-                new_enrollment=Enrollment(
+                new_enrollment = Enrollment(
                     student_id=draft.student_id,
                     section_id=section.section_id,
                     credits=section.credits,
@@ -63,25 +65,181 @@ class RegistrationController:
                 created_enrollments.append(new_enrollment)
             enrollments.extend(created_enrollments)
             draft.clear()
-            return{
-                "success":True,
-                "message":"Course registration completed successfully",
-                "enrollments":created_enrollments,
+            return {
+                "success": True,
+                "message": "Course registration completed successfully",
+                "enrollments": created_enrollments,
             }
         except Exception as error:
             for section in reserved_sections:
                 section.release_seat()
-            return{
-                "success":False,
-                "message":f"Registration rolled back: {error}",
-                "enrollments":[],
+            return {
+                "success": False,
+                "message": f"Registration rolled back: {error}",
+                "enrollments": [],
             }
-    def register_schedule_db(self,student_id):
-        conn=None
-        sections=[]
+
+    def join_waitlist_db(self, student_id, section_id):
+        conn = None
         try:
-            conn=get_connection()
-            cursor=conn.cursor()
+            conn = get_connection()
+            cursor = conn.cursor()
+
+            cursor.execute(
+                """
+                SELECT Capacity, EnrolledCount
+                FROM dbo.CourseSections
+                WHERE SectionId = ?
+                """,
+                (section_id,),
+            )
+            sec_row = cursor.fetchone()
+            if not sec_row:
+                return {
+                    "success": False,
+                    "message": f"Section {section_id} was not found",
+                }
+
+            capacity, enrolled_count = int(sec_row[0]), int(sec_row[1])
+            if enrolled_count < capacity:
+                return {
+                    "success": False,
+                    "message": f"Section {section_id} still has available seats",
+                }
+
+            cursor.execute(
+                """
+                SELECT 1
+                FROM dbo.Enrollments
+                WHERE StudentId = ? AND SectionId = ? AND Status = 'CONFIRMED'
+                """,
+                (student_id, section_id),
+            )
+            if cursor.fetchone():
+                return {
+                    "success": False,
+                    "message": f"Already enrolled in section {section_id}",
+                }
+
+            cursor.execute(
+                """
+                SELECT Position
+                FROM dbo.Waitlist
+                WHERE StudentId = ? AND SectionId = ? AND Status = 'WAITING'
+                """,
+                (student_id, section_id),
+            )
+            existing = cursor.fetchone()
+            if existing:
+                return {
+                    "success": True,
+                    "position": existing[0],
+                    "message": f"Already on waitlist for {section_id} at position {existing[0]}",
+                }
+
+            cursor.execute(
+                """
+                SELECT COALESCE(MAX(Position), 0) + 1
+                FROM dbo.Waitlist
+                WHERE SectionId = ? AND Status = 'WAITING'
+                """,
+                (section_id,),
+            )
+            next_position = cursor.fetchone()[0]
+
+            cursor.execute(
+                """
+                INSERT INTO dbo.Waitlist (StudentId, SectionId, Position, Status)
+                VALUES (?, ?, ?, 'WAITING')
+                """,
+                (student_id, section_id, next_position),
+            )
+            conn.commit()
+            return {
+                "success": True,
+                "position": next_position,
+                "message": f"Added to waitlist for {section_id} at position {next_position}",
+            }
+        except Exception as error:
+            if conn is not None:
+                conn.rollback()
+            return {
+                "success": False,
+                "message": f"Could not join waitlist: {error}",
+            }
+        finally:
+            if conn is not None:
+                conn.close()
+
+    def get_waitlist_position_db(self, student_id, section_id):
+        conn = None
+        try:
+            conn = get_connection()
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT Position
+                FROM dbo.Waitlist
+                WHERE StudentId = ? AND SectionId = ? AND Status = 'WAITING'
+                """,
+                (student_id, section_id),
+            )
+            row = cursor.fetchone()
+            return row[0] if row else None
+        finally:
+            if conn is not None:
+                conn.close()
+
+    def promote_next_from_waitlist_db(self, cursor, section_id, credits):
+        cursor.execute(
+            """
+            SELECT TOP 1 WaitlistId, StudentId
+            FROM dbo.Waitlist
+            WHERE SectionId = ? AND Status = 'WAITING'
+            ORDER BY Position ASC, WaitlistId ASC
+            """,
+            (section_id,),
+        )
+        next_row = cursor.fetchone()
+        if not next_row:
+            return None
+
+        waitlist_id, next_student_id = next_row[0], next_row[1]
+
+        cursor.execute(
+            """
+            UPDATE dbo.CourseSections
+            SET EnrolledCount = EnrolledCount + 1
+            WHERE SectionId = ? AND EnrolledCount < Capacity
+            """,
+            (section_id,),
+        )
+        if cursor.rowcount == 0:
+            return None
+
+        cursor.execute(
+            """
+            INSERT INTO dbo.Enrollments (StudentId, SectionId, Credits, Status)
+            VALUES (?, ?, ?, 'CONFIRMED')
+            """,
+            (next_student_id, section_id, credits),
+        )
+        cursor.execute(
+            """
+            UPDATE dbo.Waitlist
+            SET Status = 'PROMOTED'
+            WHERE WaitlistId = ?
+            """,
+            (waitlist_id,),
+        )
+        return next_student_id
+
+    def register_schedule_db(self, student_id):
+        conn = None
+        sections = []
+        try:
+            conn = get_connection()
+            cursor = conn.cursor()
             cursor.execute(
                 """
                 SELECT s.SectionId, s.CourseCode, s.CourseName, s.Credits,
@@ -93,93 +251,99 @@ class RegistrationController:
                 """,
                 (student_id,),
             )
-            rows=cursor.fetchall()
+            rows = cursor.fetchall()
             if not rows:
                 conn.rollback()
-                return{
-                    "success":False,
-                    "message":"Schedule draft is empty",
-                    "enrollments":[],
-                    "accepted":[],
-                    "rejected":[],
+                return {
+                    "success": False,
+                    "message": "Schedule draft is empty",
+                    "enrollments": [],
+                    "accepted": [],
+                    "rejected": [],
                 }
-            sections=[
+            sections = [
                 {
-                    "section_id":r[0],
-                    "course_code":r[1],
-                    "course_name":r[2],
-                    "credits":r[3],
-                    "day":r[4],
-                    "start_time":r[5],
-                    "end_time":r[6],
-                    "capacity":r[7],
-                    "enrolled_count":r[8],
+                    "section_id": r[0],
+                    "course_code": r[1],
+                    "course_name": r[2],
+                    "credits": r[3],
+                    "day": r[4],
+                    "start_time": r[5],
+                    "end_time": r[6],
+                    "capacity": r[7],
+                    "enrolled_count": r[8],
                 }
                 for r in rows
             ]
 
             cursor.execute("SELECT TOP 1 * FROM dbo.RegistrationPolicy")
-            policy_row=cursor.fetchone()
+            policy_row = cursor.fetchone()
             if policy_row:
-                col_names=[col[0].lower() for col in cursor.description]
-                policy_dict=dict(zip(col_names,policy_row))
+                col_names = [col[0].lower() for col in cursor.description]
+                policy_dict = dict(zip(col_names, policy_row))
 
-                now=datetime.now()
-                reg_start=policy_dict.get("registrationstart")
-                reg_end=policy_dict.get("registrationend")
-                if (reg_start and now<reg_start) or (reg_end and now>reg_end):
+                now = datetime.now()
+                reg_start = policy_dict.get("registrationstart")
+                reg_end = policy_dict.get("registrationend")
+                if (reg_start and now < reg_start) or (reg_end and now > reg_end):
                     conn.rollback()
                     return {
-                        "success":False,
-                        "message":"Registration rejected: registration window is closed.",
-                        "enrollments":[],
-                        "accepted":[],
-                        "rejected":[
+                        "success": False,
+                        "message": "Registration rejected: registration window is closed.",
+                        "enrollments": [],
+                        "accepted": [],
+                        "rejected": [
                             {
-                                "section_id":s["section_id"],
-                                "reason":"Registration window is closed.",
+                                "section_id": s["section_id"],
+                                "reason": "Registration window is closed.",
                             }
                             for s in sections
                         ],
                     }
 
-                min_credits=policy_dict.get("mincredits")
-                max_credits=policy_dict.get("maxcredits")
-                total_credits=sum(s["credits"] for s in sections)
-                if min_credits is not None and total_credits<min_credits:
+                min_credits = policy_dict.get("mincredits")
+                max_credits = policy_dict.get("maxcredits")
+                total_credits = sum(s["credits"] for s in sections)
+                if min_credits is not None and total_credits < min_credits:
                     conn.rollback()
-                    diff=min_credits-total_credits
-                    return{
-                        "success":False,
-                        "message":f"Credits ({total_credits}) are below minimum ({min_credits}), Add at least {diff} more credit(s)",
-                        "enrollments":[],
-                        "accepted":[],
-                        "rejected":[
+                    diff = min_credits - total_credits
+                    return {
+                        "success": False,
+                        "message": (
+                            f"Credits ({total_credits}) are below minimum ({min_credits}), "
+                            f"Add at least {diff} more credit(s)"
+                        ),
+                        "enrollments": [],
+                        "accepted": [],
+                        "rejected": [
                             {
-                                "section_id":s["section_id"],
-                                "reason":f"Total credits below minimum ({min_credits})",
+                                "section_id": s["section_id"],
+                                "reason": f"Total credits below minimum ({min_credits})",
                             }
                             for s in sections
                         ],
                     }
-                if max_credits is not None and total_credits>max_credits:
+                if max_credits is not None and total_credits > max_credits:
                     conn.rollback()
-                    diff=total_credits-max_credits
-                    return{
-                        "success":False,
-                        "message":f"Credits ({total_credits}) exceeding maximum ({max_credits}), Remove at least {diff} credit(s)",
-                        "enrollments":[],
-                        "accepted":[],
-                        "rejected":[
+                    diff = total_credits - max_credits
+                    return {
+                        "success": False,
+                        "message": (
+                            f"Credits ({total_credits}) exceeding maximum ({max_credits}), "
+                            f"Remove at least {diff} credit(s)"
+                        ),
+                        "enrollments": [],
+                        "accepted": [],
+                        "rejected": [
                             {
-                                "section_id":s["section_id"],
-                                "reason":f"Total credits exceeded maximum ({max_credits})",
+                                "section_id": s["section_id"],
+                                "reason": f"Total credits exceeded maximum ({max_credits})",
                             }
                             for s in sections
                         ],
                     }
 
-            created_enrollments=[]
+            created_enrollments = []
             for s in sections:
                 cursor.execute(
                     """
@@ -189,7 +353,9 @@ class RegistrationController:
                     (student_id, s["section_id"]),
                 )
                 if cursor.fetchone():
-                    raise ValueError(f"Already enrolled in section {s['section_id']}")
+                    raise ValueError(
+                        f"Already enrolled in section {s['section_id']}"
+                    )
                 cursor.execute(
                     """
                     UPDATE dbo.CourseSections
@@ -198,14 +364,14 @@ class RegistrationController:
                     """,
                     (s["section_id"],),
                 )
-                if cursor.rowcount==0:
+                if cursor.rowcount == 0:
                     raise ValueError(f"Section {s['section_id']} is full")
                 cursor.execute(
                     """
-                    INSERT INTO dbo.Enrollments (StudentId,SectionId,Credits,Status)
+                    INSERT INTO dbo.Enrollments (StudentId, SectionId, Credits, Status)
                     VALUES (?, ?, ?, 'CONFIRMED')
                     """,
-                    (student_id, s["section_id"],s["credits"]),
+                    (student_id, s["section_id"], s["credits"]),
                 )
                 created_enrollments.append(
                     Enrollment(
@@ -228,30 +394,32 @@ class RegistrationController:
 
             conn.commit()
             return {
-                "success":True,
-                "message":f"Registration completed, Accepted: {', '.join(s['section_id'] for s in sections)}.",
-                "enrollments":created_enrollments,
-                "accepted":[
-                    {"section_id":s["section_id"],"reason":"Enrolled successfully"}
+                "success": True,
+                "message": (
+                    f"Registration completed, Accepted: "
+                    f"{', '.join(s['section_id'] for s in sections)}."
+                ),
+                "enrollments": created_enrollments,
+                "accepted": [
+                    {"section_id": s["section_id"], "reason": "Enrolled successfully"}
                     for s in sections
                 ],
-                "rejected":[],
+                "rejected": [],
             }
 
         except Exception as error:
             if conn is not None:
                 conn.rollback()
             return {
-                "success":False,
-                "message":f"Registration rolled back: {error}",
-                "enrollments":[],
-                "accepted":[],
-                "rejected":[
-                    {"section_id":s["section_id"],"reason": str(error)}
+                "success": False,
+                "message": f"Registration rolled back: {error}",
+                "enrollments": [],
+                "accepted": [],
+                "rejected": [
+                    {"section_id": s["section_id"], "reason": str(error)}
                     for s in sections
                 ],
             }
         finally:
             if conn is not None:
                 conn.close()
-

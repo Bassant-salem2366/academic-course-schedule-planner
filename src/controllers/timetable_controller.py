@@ -37,7 +37,6 @@ def load_state_from_db(student_id):
             "SELECT TOP 1 MinCredits, MaxCredits "
             "FROM dbo.RegistrationPolicy"
         )
-
         policy_row = cursor.fetchone()
         active_policy = (
             RegistrationPolicy(
@@ -83,7 +82,6 @@ def load_state_from_db(student_id):
             """,
             (student_id,)
         )
-
         active_enrollments = [
             Enrollment(
                 student_id=r[0],
@@ -94,7 +92,6 @@ def load_state_from_db(student_id):
             for r in cursor.fetchall()
         ]
         return active_policy, active_draft, active_enrollments
-
     finally:
         conn.close()
 
@@ -103,7 +100,6 @@ def index():
     active_policy, active_draft, active_enrollments = (
         load_state_from_db(g.student_id)
     )
-
     schedule_controller = ScheduleController(
         policy=active_policy
     )
@@ -131,23 +127,17 @@ def index():
 @timetable_bp.route("/draft/add", methods=["POST"])
 @timetable_bp.route("/draft/add/<section_id>", methods=["POST"])
 def add_draft_course(section_id=None):
-
     target_section_id = (
         section_id
         or request.form.get("section_id", "").strip()
     )
-
     if not target_section_id:
         session["timetable_message"] = "Missing section ID"
         session["timetable_message_ok"] = False
         return redirect(url_for("timetable.index"))
-
     conn = get_connection()
-
     try:
         cursor = conn.cursor()
-
-        # Verify section exists
         cursor.execute(
             """
             SELECT SectionId, CourseCode, CourseName,
@@ -158,7 +148,6 @@ def add_draft_course(section_id=None):
             """,
             (target_section_id,)
         )
-
         section_row = cursor.fetchone()
         if not section_row:
             session["timetable_message"] = (
@@ -166,7 +155,6 @@ def add_draft_course(section_id=None):
             )
             session["timetable_message_ok"] = False
             return redirect(url_for("timetable.index"))
-
         cursor.execute(
             """
             SELECT 1
@@ -181,7 +169,6 @@ def add_draft_course(section_id=None):
             )
             session["timetable_message_ok"] = False
             return redirect(url_for("timetable.index"))
-
         cursor.execute(
             """
             SELECT DraftId
@@ -191,7 +178,6 @@ def add_draft_course(section_id=None):
             (g.student_id,)
         )
         draft_row = cursor.fetchone()
-
         if draft_row:
             draft_id = draft_row[0]
         else:
@@ -205,7 +191,6 @@ def add_draft_course(section_id=None):
             )
             created_row = cursor.fetchone()
             draft_id = created_row[0]
-
         cursor.execute(
             """
             SELECT 1
@@ -221,7 +206,6 @@ def add_draft_course(section_id=None):
             )
             session["timetable_message_ok"] = False
             return redirect(url_for("timetable.index"))
-
         cursor.execute(
             """
             INSERT INTO dbo.ScheduleDraftItems (DraftId, SectionId)
@@ -229,9 +213,7 @@ def add_draft_course(section_id=None):
             """,
             (draft_id, target_section_id)
         )
-
         conn.commit()
-
         active_policy, active_draft, _ = load_state_from_db(g.student_id)
         schedule_controller = ScheduleController(policy=active_policy)
         conflicts = schedule_controller.detect_time_conflicts(
@@ -241,39 +223,47 @@ def add_draft_course(section_id=None):
             active_draft,
             policy=active_policy
         )
-
         msg = f"Added section {target_section_id} to draft"
         if conflicts:
             msg += " (warning: time conflict detected)"
         elif not credit_status.get("valid", True):
             msg += f" ({credit_status.get('message', 'credit limit warning')})"
-
         session["timetable_message"] = msg
         session["timetable_message_ok"] = True
-
     except Exception:
         conn.rollback()
         session["timetable_message"] = "Could not add section to draft"
         session["timetable_message_ok"] = False
-
     finally:
         conn.close()
-
     next_url = request.form.get("next")
     if next_url and next_url.startswith("/"):
         return redirect(next_url)
-
     return redirect(url_for("timetable.index"))
 
+@timetable_bp.route("/waitlist/join/<section_id>", methods=["POST"])
+def join_waitlist(section_id):
+    target_section_id = (section_id or "").strip()
+    if not target_section_id:
+        session["timetable_message"] = "Missing section ID"
+        session["timetable_message_ok"] = False
+        return redirect(url_for("timetable.index"))
+    registration_controller = RegistrationController()
+    result = registration_controller.join_waitlist_db(
+        g.student_id, target_section_id
+    )
+    session["timetable_message"] = result["message"]
+    session["timetable_message_ok"] = result["success"]
+    next_url = request.form.get("next")
+    if next_url and next_url.startswith("/"):
+        return redirect(next_url)
+    return redirect(url_for("timetable.index"))
 
 @timetable_bp.route("/draft/remove/<section_id>", methods=["POST"])
 def remove_draft_course(section_id):
-
     conn = get_connection()
-
     try:
         cursor = conn.cursor()
-
         cursor.execute(
             """
             DELETE i
@@ -285,86 +275,62 @@ def remove_draft_course(section_id):
             """,
             (g.student_id, section_id)
         )
-
         removed = cursor.rowcount > 0
         conn.commit()
-
         if removed:
             session["timetable_message"] = (
                 f"Removed section {section_id} from draft"
             )
             session["timetable_message_ok"] = True
-
         else:
             session["timetable_message"] = (
                 f"Section {section_id} was not found in draft"
             )
             session["timetable_message_ok"] = False
-
     except Exception:
         conn.rollback()
         session["timetable_message"] = "Could not remove section"
         session["timetable_message_ok"] = False
-
     finally:
         conn.close()
-
     return redirect(url_for("timetable.index"))
-
 
 @timetable_bp.route("/register", methods=["POST"])
 def register_route():
-
     active_policy, active_draft, _ = load_state_from_db(
         g.student_id
     )
-
     schedule_controller = ScheduleController(
         policy=active_policy
     )
-
     if not active_draft.sections:
-
         session["timetable_message"] = "Schedule draft is empty"
         session["timetable_message_ok"] = False
-
         return redirect(url_for("timetable.index"))
-
     conflicts = schedule_controller.detect_time_conflicts(
         active_draft.sections
     )
-
     if conflicts:
-
         session["timetable_message"] = (
             "Cannot register because schedule has time conflicts"
         )
         session["timetable_message_ok"] = False
-
         return redirect(url_for("timetable.index"))
-
     credit_check = schedule_controller.validate_credit_hours(
         active_draft,
         policy=active_policy
     )
-
     if not credit_check["valid"]:
-
         session["timetable_message"] = credit_check["message"]
         session["timetable_message_ok"] = False
-
         return redirect(url_for("timetable.index"))
-
     registration_controller = RegistrationController(
         policy=active_policy,
         schedule_controller=schedule_controller
     )
-
     result = registration_controller.register_schedule_db(
         g.student_id
     )
-
     session["timetable_message"] = result["message"]
     session["timetable_message_ok"] = result["success"]
-
     return redirect(url_for("timetable.index"))
