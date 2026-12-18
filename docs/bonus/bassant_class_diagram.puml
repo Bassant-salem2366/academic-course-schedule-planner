@@ -1,0 +1,55 @@
+@startuml
+title CourseCompass - Bassant Salem Bonus Class Diagram
+
+package "Repositories (1C)" {
+  interface AccountRepository {
+    +authenticate(identifier, password)
+    +get_by_identifier(identifier)
+  }
+  class SqlAccountRepository implements AccountRepository
+
+  interface NotificationRepository {
+    +add(user_id, title, message, type, email_sent)
+    +list_for_user(user_id, unread_only)
+    +mark_read(notification_id, user_id)
+  }
+  class SqlNotificationRepository implements NotificationRepository
+
+  interface FavoriteRepository {
+    +list_favorites(student_id)
+    +add_favorite(student_id, course_code)
+    +remove_favorite(student_id, course_code)
+  }
+  class SqlFavoriteRepository implements FavoriteRepository
+}
+
+package "Services & Adapter Pattern (1D + FR-23)" {
+  interface EmailSender {
+    +send(recipient, subject, body): bool
+  }
+  class SmtpEmailAdapter implements EmailSender
+  class InMemoryEmailAdapter implements EmailSender
+
+  class GpaScenarioService {
+    +save_scenario(student_no, name, current_gpa, completed_credits, items)
+    +list_scenarios(student_no)
+    +compare_scenarios(student_no, name_a, name_b)
+  }
+
+  class AuthTokenService {
+    +generate_token(secret_key, user_id, email, purpose)
+    +verify_token(secret_key, token, purpose, max_age)
+  }
+}
+
+package "Database Configuration" {
+  class DatabaseConfig {
+    +build_connection_string()
+    +get_connection(timeout, autocommit)
+  }
+}
+
+SqlAccountRepository --> DatabaseConfig
+SqlNotificationRepository --> DatabaseConfig
+SqlFavoriteRepository --> DatabaseConfig
+@enduml
