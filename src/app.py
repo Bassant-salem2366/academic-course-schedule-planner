@@ -48,14 +48,14 @@ def create_app(config_name=None):
     ):
         raise ValueError("Invalid configuration")
 
- 
+
     app = Flask(
         __name__,
         template_folder="views",
         static_folder="static"
     )
 
-   
+
     app.config.update(
         DEBUG=(config_name == "development"),
         TESTING=(config_name == "testing"),
@@ -78,7 +78,7 @@ def create_app(config_name=None):
         )
     ])
 
-   
+
     app.register_blueprint(auth_bp)
     app.register_blueprint(home, url_prefix="/home")
     app.register_blueprint(course_bp)
