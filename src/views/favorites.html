@@ -1,0 +1,141 @@
+{% extends "portal_base.html" %}
+
+
+{% block title %}
+
+    Favorite Courses | CourseCompass
+
+{% endblock %}
+
+
+{% block content %}
+
+    <h2>Favorite Courses</h2>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+
+        <div class="{{ 'eligibility-success' if category == 'success'
+                      else 'eligibility-error' }}">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+    {% if not available %}
+
+        <div class="eligibility-pending">
+
+            Favorites service is currently unavailable.
+
+        </div>
+
+    {% else %}
+
+        <div class="details-card">
+
+            <h3>Add a Favorite Course</h3>
+
+            <form class="search-form" method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <input type="hidden"
+                       name="action"
+                       value="add">
+
+                <label for="course_code">
+                    Course Code
+                </label>
+
+                <input id="course_code"
+                       name="course_code"
+                       type="text"
+                       placeholder="Enter course code"
+                       value="{{ selected_code }}"
+                       required>
+
+                <button type="submit">
+
+                    Add to Favorites
+
+                </button>
+
+            </form>
+
+        </div>
+
+        {% if courses %}
+
+            <div class="dashboard-grid">
+
+                {% for course in courses %}
+
+                    <div class="details-card">
+
+                        <h3>{{ course.code }}</h3>
+
+                        <p>{{ course.title }}</p>
+
+                        <p>Credits: {{ course.creditHours }}</p>
+
+                        <a class="course-link"
+                           href="{{ url_for('course.details',
+                           code=course.code) }}">
+
+                            View Course
+
+                        </a>
+
+                        <form method="POST"
+                              class="search-form">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token }}">
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="remove">
+
+                            <input type="hidden"
+                                   name="course_code"
+                                   value="{{ course.code }}">
+
+                            <button type="submit">
+
+                                Remove
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="empty">
+
+                You have no favorite courses yet.
+
+            </p>
+
+        {% endif %}
+
+    {% endif %}
+
+    <a class="back-button"
+       href="{{ url_for('course.catalog') }}">
+
+        Browse Courses
+
+    </a>
+
+{% endblock %}

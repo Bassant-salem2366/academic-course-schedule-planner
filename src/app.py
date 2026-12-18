@@ -31,6 +31,7 @@ from src.controllers.progress_controller import progress_bp
 from src.controllers.waitlist_controller import waitlist_bp
 from src.controllers.semester_controller import semester_bp
 from src.controllers.export_controller import export_bp
+from src.controllers.favorites_controller import favorites_bp
 
 
 app = Flask(
@@ -61,6 +62,7 @@ app.register_blueprint(progress_bp)
 app.register_blueprint(waitlist_bp)
 app.register_blueprint(semester_bp)
 app.register_blueprint(export_bp)
+app.register_blueprint(favorites_bp)
 
 
 if __name__ == "__main__":
