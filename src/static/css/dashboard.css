@@ -129,3 +129,19 @@
     }
 
 }
+.comparison-select {
+
+    flex: 1;
+    min-width: 130px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: white;
+
+}
+
+.search-form label {
+
+    align-self: center;
+
+}

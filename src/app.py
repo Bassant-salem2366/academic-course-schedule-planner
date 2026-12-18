@@ -32,6 +32,7 @@ from src.controllers.waitlist_controller import waitlist_bp
 from src.controllers.semester_controller import semester_bp
 from src.controllers.export_controller import export_bp
 from src.controllers.favorites_controller import favorites_bp
+from src.controllers.comparison_controller import comparison_bp
 
 
 app = Flask(
@@ -63,6 +64,7 @@ app.register_blueprint(waitlist_bp)
 app.register_blueprint(semester_bp)
 app.register_blueprint(export_bp)
 app.register_blueprint(favorites_bp)
+app.register_blueprint(comparison_bp)
 
 
 if __name__ == "__main__":

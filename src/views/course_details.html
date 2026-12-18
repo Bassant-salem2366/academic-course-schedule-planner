@@ -192,6 +192,19 @@
         <div class="details-card">
 
             <h3>Course Sections</h3>
+            {% if session.get("role") == "Student"
+                  and course.CourseStatus == "Active" and sections %}
+
+                <a class="back-button"
+                   href="{{ url_for('comparison.compare',
+                   code=course.code) }}">
+
+                    Compare Sections
+
+                </a>
+
+            {% endif %}
+
 
             {% if course.CourseStatus == "Archived" %}
 
