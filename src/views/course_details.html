@@ -254,6 +254,18 @@
                                     <span class="available">Available</span>
                                 {% else %}
                                     <span class="full">Full</span>
+
+                                {% if session.get("role") == "Student" %}
+
+                                    <p>
+                                        <a class="course-link"
+                                        href="{{ url_for('waitlist.waitlist',
+                                                            section=section.sectionNo) }}">
+                                            Join Waitlist
+                                        </a>
+                                    </p>
+
+                                {% endif %}
                                 {% endif %}
 
                             </td>

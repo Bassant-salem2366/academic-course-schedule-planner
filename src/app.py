@@ -26,6 +26,7 @@ from controllers.gpa_controller import gpa_bp
 from controllers.admin_user_controller import admin_user_bp
 from controllers.timetable_controller import timetable_bp
 from src.controllers.progress_controller import progress_bp
+from src.controllers.waitlist_controller import waitlist_bp
 
 app = Flask(__name__, template_folder="views", static_folder="static")
 
@@ -47,7 +48,7 @@ app.register_blueprint(gpa_bp)
 app.register_blueprint(admin_user_bp)
 app.register_blueprint(timetable_bp)
 app.register_blueprint(progress_bp)
-
+app.register_blueprint(waitlist_bp)
 
 if __name__ == "__main__":
     app.run(debug=True)
