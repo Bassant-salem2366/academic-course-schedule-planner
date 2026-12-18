@@ -36,7 +36,7 @@ def make_rule():
     )
 
 
-@patch("src.controllers.course_controller.get_course_details")
+@patch("src.repositories.academic_repository.course.get_course_details")
 def test_course_not_found(mock_details, client):
 
     mock_details.return_value = (None, [], [], None)
@@ -46,7 +46,7 @@ def test_course_not_found(mock_details, client):
     assert response.status_code == 404
 
 
-@patch("src.controllers.course_controller.get_course_details")
+@patch("src.repositories.academic_repository.course.get_course_details")
 def test_guest_course_details(mock_details, client):
 
     mock_details.return_value = (
@@ -59,9 +59,9 @@ def test_guest_course_details(mock_details, client):
     assert b"Log in as a student" in response.data
 
 
-@patch("src.controllers.course_controller.get_completed_courses")
-@patch("src.controllers.course_controller.get_student_profile")
-@patch("src.controllers.course_controller.get_course_details")
+@patch("src.repositories.academic_repository.profile_model.get_completed_courses")
+@patch("src.repositories.academic_repository.profile_model.get_student_profile")
+@patch("src.repositories.academic_repository.course.get_course_details")
 def test_eligible_student(mock_details, mock_profile,
                           mock_completed, client):
 
@@ -86,9 +86,9 @@ def test_eligible_student(mock_details, mock_profile,
     assert b"You meet the academic requirements." in response.data
 
 
-@patch("src.controllers.course_controller.get_completed_courses")
-@patch("src.controllers.course_controller.get_student_profile")
-@patch("src.controllers.course_controller.get_course_details")
+@patch("src.repositories.academic_repository.profile_model.get_completed_courses")
+@patch("src.repositories.academic_repository.profile_model.get_student_profile")
+@patch("src.repositories.academic_repository.course.get_course_details")
 def test_ineligible_student(mock_details, mock_profile,
                             mock_completed, client):
 

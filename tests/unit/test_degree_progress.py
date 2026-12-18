@@ -117,7 +117,7 @@ def test_login_required():
     assert response.status_code == 403
 
 
-@patch("src.controllers.progress_controller.get_student_profile")
+@patch("src.repositories.academic_repository.profile_model.get_student_profile")
 def test_credit_progress_page(mock_profile):
 
     app.config["TESTING"] = True
@@ -141,8 +141,8 @@ def test_credit_progress_page(mock_profile):
     assert b"25.0%" in response.data
 
 
-@patch("src.controllers.progress_controller.get_completed_courses")
-@patch("src.controllers.progress_controller.get_student_profile")
+@patch("src.repositories.academic_repository.profile_model.get_completed_courses")
+@patch("src.repositories.academic_repository.profile_model.get_student_profile")
 def test_program_courses_page(mock_profile, mock_completed):
 
     app.config["TESTING"] = True
