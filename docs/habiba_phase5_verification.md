@@ -100,3 +100,27 @@ verification have been implemented and tested.
 Final system acceptance requires team integration and
 manual usability and browser compatibility testing.
 
+
+## 7. Docker Re-verification - 19 December 2026
+
+- Environment: macOS Apple Silicon, Docker 29.10.2.
+- Docker image build: PASSED.
+- SQL Server ODBC Driver 18 installation: PASSED.
+- Container startup: PASSED.
+- FAQ endpoint: HTTP 200.
+- Login endpoint: HTTP 200.
+- Live database connectivity: pending team verification.
+
+
+
+## 8. Final Integrated Re-verification
+
+- Date: 19 December 2026.
+- Integrated baseline: main (654185f).
+- Unit and integration tests: 235 passed, 0 failed.
+- Docker image build: PASSED.
+- Environment template loading: PASSED.
+- Microsoft ODBC Driver 18: VERIFIED.
+- FAQ, Login, Activate and Forgot Password: HTTP 200.
+- Live database connectivity: pending team verification.
+- SMTP delivery: not verified by this smoke test.
