@@ -1,6 +1,6 @@
 import secrets
 from flask import Blueprint, redirect, render_template, url_for
-from flask import session, request, abort, g
+from flask import session, request, abort, g, current_app
 
 from controllers.RegistrationController import RegistrationController
 from controllers.ScheduleController import ScheduleController
@@ -10,7 +10,8 @@ from models.CourseSection import CourseSection
 from models.Enrollment import Enrollment
 from models.RegistrationPolicy import RegistrationPolicy
 from models.ScheduleDraft import ScheduleDraft
-from models.profile_model import get_student_profile, get_completed_courses
+from models.profile_model import get_student_profile
+from src.repositories.academic_repository import AcademicDataRepository
 
 timetable_bp = Blueprint("timetable", __name__)
 
@@ -248,9 +249,37 @@ def register_route():
         return redirect(url_for("timetable.index"))
 
     try:
-        completed_courses = get_completed_courses(g.student_id)
+        repository = (
+            current_app.config.get("ACADEMIC_REPOSITORY")
+            or AcademicDataRepository()
+        )
+
+        completed_courses = repository.get_completed_courses(
+            g.student_id
+        )
+
+        prerequisites_by_course = {}
+
+        for section in active_draft.sections:
+            code = section.course_code
+
+            if code not in prerequisites_by_course:
+                course, rules, _, _ = repository.get_course_details(code)
+
+                if course is None or course.CourseStatus != "Active":
+                    raise ValueError("Course is unavailable.")
+
+                prerequisites_by_course[code] = rules
+
     except Exception:
-        completed_courses = []
+        current_app.logger.exception(
+            "Could not verify registration requirements"
+        )
+        session["timetable_message"] = (
+            "Registration requirements could not be verified."
+        )
+        session["timetable_message_ok"] = False
+        return redirect(url_for("timetable.index"))
 
     registration_controller = RegistrationController(
         policy=active_policy,
@@ -259,6 +288,7 @@ def register_route():
 
     result = registration_controller.register_schedule_db(
         g.student_id,
+        prerequisites_by_course=prerequisites_by_course,
         completed_courses=completed_courses,
         user_id=g.user_id,
         recipient_email=g.student_email,
