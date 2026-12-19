@@ -59,7 +59,7 @@ def test_blueprints_registration():
 
     app = create_app("testing")
 
-    assert len(app.blueprints) == 14
+    assert len(app.blueprints) == 16
 
     with app.test_client() as client:
         response = client.get("/faq")
