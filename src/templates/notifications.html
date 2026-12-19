@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CourseCompass - Notifications</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}">
+</head>
+<body>
+  {% include "navigation.html" %}
+  <div style="max-width: 800px; margin: 24px auto; padding: 16px;">
+    <h2>Notifications (FR-20) — {{ unread_count }} Unread</h2>
+
+    {% if notifications %}
+      {% for n in notifications %}
+        {% if not n.isRead %}
+          <div style="border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #f0f6ff;">
+        {% else %}
+          <div style="border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #fff;">
+        {% endif %}
+          <p><strong>{{ n.title }}</strong> <small>({{ n.notificationType }})</small></p>
+          <p>{{ n.message }}</p>
+          <p>
+            <small>Email sent: {{ 'Yes' if n.emailSent else 'No' }} | Created: {{ n.createdAt }}</small>
+          </p>
+          {% if not n.isRead %}
+            <form method="POST" action="{{ url_for('notifications.mark_read', notification_id=n.notificationID) }}">
+              <button type="submit">Mark as Read</button>
+            </form>
+          {% else %}
+            <small style="color: green;">Read</small>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>No notifications yet.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

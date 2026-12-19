@@ -63,7 +63,8 @@ def test_blueprints_registration():
         "auth", "home", "course", "admin_course",
         "profile", "gpa", "admin_user", "timetable",
         "progress", "waitlist", "semester", "export",
-        "favorites", "comparison"
+        "favorites", "comparison",
+        "account_recovery", "notifications"
     }
 
     assert expected_blueprints.issubset(app.blueprints)
