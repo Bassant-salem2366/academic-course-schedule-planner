@@ -88,84 +88,13 @@ class RegistrationController:
 
     # FR-07: Add to Draft (Database)
     def add_to_draft_db(self, student_id, section_id):
-        if get_connection is None:
-            return {"success": False, "message": "Database connection is unavailable."}
+        from src.repositories.registration_repositories import (
+            SqlScheduleDraftRepository,
+        )
 
-        conn = None
-        try:
-            conn = get_connection()
-            cursor = conn.cursor()
-
-            cursor.execute(
-                """
-                SELECT SectionId, Capacity, EnrolledCount
-                FROM dbo.CourseSections
-                WHERE SectionId = ?
-                """,
-                (section_id,),
-            )
-            section_row = cursor.fetchone()
-            if not section_row:
-                return {"success": False, "message": f"Section {section_id} not found."}
-
-            _, capacity, enrolled_count = section_row
-            if enrolled_count >= capacity:
-                return {
-                    "success": False,
-                    "full": True,
-                    "message": f"Section {section_id} is full. Please join the waitlist.",
-                }
-
-            cursor.execute(
-                "SELECT DraftId FROM dbo.ScheduleDrafts WHERE StudentId = ?",
-                (student_id,),
-            )
-            draft_row = cursor.fetchone()
-            if draft_row:
-                draft_id = draft_row[0]
-            else:
-                cursor.execute(
-                    """
-                    INSERT INTO dbo.ScheduleDrafts (StudentId)
-                    OUTPUT INSERTED.DraftId
-                    VALUES (?)
-                    """,
-                    (student_id,),
-                )
-                draft_id = cursor.fetchone()[0]
-
-            cursor.execute(
-                """
-                SELECT 1 FROM dbo.ScheduleDraftItems
-                WHERE DraftId = ? AND SectionId = ?
-                """,
-                (draft_id, section_id),
-            )
-            if cursor.fetchone():
-                return {
-                    "success": False,
-                    "message": f"Section {section_id} is already in your draft.",
-                }
-
-            cursor.execute(
-                """
-                INSERT INTO dbo.ScheduleDraftItems (DraftId, SectionId)
-                VALUES (?, ?)
-                """,
-                (draft_id, section_id),
-            )
-            conn.commit()
-            return {
-                "success": True,
-                "message": f"Added section {section_id} to your draft.",
-            }
-        except Exception as error:
-            if conn is not None:
-                conn.rollback()
-            return {"success": False, "message": f"Could not add section to draft: {error}"}
-        finally:
-            if conn is not None:
-                conn.close()
+        return SqlScheduleDraftRepository().add_section(
+            student_id, section_id
+        )
 
     # FR-10, FR-13 + Habiba's checks + Notifications (In-Memory)
     def register_schedule(
