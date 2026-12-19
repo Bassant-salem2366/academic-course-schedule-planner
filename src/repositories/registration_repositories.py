@@ -257,6 +257,43 @@ class SqlEnrollmentRepository(EnrollmentRepository):
         finally:
             conn.close()
 
+    def enroll_on_cursor(self, cursor, student_id, sections, full_sections):
+        """Enroll using the caller's transaction; do not commit or close."""
+        for section in sections:
+            section_id = section["section_id"]
+
+            cursor.execute(
+                """
+                SELECT 1 FROM dbo.Enrollments
+                WHERE StudentId = ? AND SectionId = ? AND Status = 'CONFIRMED'
+                """,
+                (student_id, section_id),
+            )
+            if cursor.fetchone():
+                raise ValueError(f"Already enrolled in section {section_id}")
+
+            cursor.execute(
+                """
+                UPDATE dbo.CourseSections
+                SET EnrolledCount = EnrolledCount + 1
+                WHERE SectionId = ? AND EnrolledCount < Capacity
+                """,
+                (section_id,),
+            )
+            if cursor.rowcount == 0:
+                full_sections.append(section_id)
+                raise ValueError(
+                    f"Section {section_id} is full. Waitlist is available."
+                )
+
+            cursor.execute(
+                """
+                INSERT INTO dbo.Enrollments (StudentId, SectionId, Credits, Status)
+                VALUES (?, ?, ?, 'CONFIRMED')
+                """,
+                (student_id, section_id, section["credits"]),
+            )
+
     def enroll_with_transaction(self, student_id, sections):
         """Atomic multi-section enrollment with rollback on any error."""
         if get_connection is None:

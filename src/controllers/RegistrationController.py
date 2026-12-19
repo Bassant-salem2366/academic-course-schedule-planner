@@ -379,46 +379,27 @@ class RegistrationController:
                     "full_sections": [],
                 }
 
-            # 4. Atomic seat reservation & enrollment insert
-            created_enrollments = []
-            for s in sections:
-                cursor.execute(
-                    """
-                    SELECT 1 FROM dbo.Enrollments
-                    WHERE StudentId = ? AND SectionId = ? AND Status = 'CONFIRMED'
-                    """,
-                    (student_id, s["section_id"]),
-                )
-                if cursor.fetchone():
-                    raise ValueError(f"Already enrolled in section {s['section_id']}")
+            # 4. Enroll through repository in the same transaction.
+            from src.repositories.registration_repositories import (
+                SqlEnrollmentRepository,
+            )
 
-                cursor.execute(
-                    """
-                    UPDATE dbo.CourseSections
-                    SET EnrolledCount = EnrolledCount + 1
-                    WHERE SectionId = ? AND EnrolledCount < Capacity
-                    """,
-                    (s["section_id"],),
-                )
-                if cursor.rowcount == 0:
-                    full_sections.append(s["section_id"])
-                    raise ValueError(f"Section {s['section_id']} is full. Waitlist is available.")
+            SqlEnrollmentRepository().enroll_on_cursor(
+                cursor,
+                student_id,
+                sections,
+                full_sections,
+            )
 
-                cursor.execute(
-                    """
-                    INSERT INTO dbo.Enrollments (StudentId, SectionId, Credits, Status)
-                    VALUES (?, ?, ?, 'CONFIRMED')
-                    """,
-                    (student_id, s["section_id"], s["credits"]),
+            created_enrollments = [
+                Enrollment(
+                    student_id=student_id,
+                    section_id=s["section_id"],
+                    credits=s["credits"],
+                    status="Confirmed",
                 )
-                created_enrollments.append(
-                    Enrollment(
-                        student_id=student_id,
-                        section_id=s["section_id"],
-                        credits=s["credits"],
-                        status="Confirmed",
-                    )
-                )
+                for s in sections
+            ]
 
             cursor.execute(
                 """
