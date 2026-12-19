@@ -28,6 +28,10 @@ def waitlist():
         "WAITLIST_JOIN_PROVIDER"
     )
 
+    cancel_provider = current_app.config.get(
+        "WAITLIST_CANCEL_PROVIDER"
+    )
+
     if "waitlist_csrf" not in session:
 
         session["waitlist_csrf"] = secrets.token_urlsafe(32)
@@ -46,6 +50,37 @@ def waitlist():
 
         if section_no is None or section_no <= 0:
             abort(400)
+
+        action = request.form.get("action", "join")
+
+        if action not in ("join", "cancel"):
+            abort(400)
+
+        if action == "cancel":
+            if cancel_provider is None:
+                flash("Cancellation service is unavailable.", "error")
+            else:
+                try:
+                    student = get_student_profile(session["userID"])
+
+                    if student is None:
+                        flash("Student profile is unavailable.", "error")
+                    else:
+                        result = cancel_provider(
+                            student["studentNO"],
+                            section_no
+                        )
+                        flash(
+                            result["message"],
+                            "success" if result["success"] else "error"
+                        )
+                except Exception:
+                    current_app.logger.exception(
+                        "Could not cancel waitlist request"
+                    )
+                    flash("Could not cancel waitlist request.", "error")
+
+            return redirect(url_for("waitlist.waitlist"))
 
         if join_provider is None:
 
@@ -120,5 +155,6 @@ def waitlist():
         message=message,
         selected_section=selected_section,
         join_available=join_provider is not None,
+        cancel_available=cancel_provider is not None,
         csrf_token=session["waitlist_csrf"]
     )

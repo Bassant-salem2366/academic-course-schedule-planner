@@ -125,6 +125,8 @@ def create_app(config_name=None, service_overrides=None):
         app.config["FAVORITES_REPOSITORY"] = SqlFavoriteRepository()
         app.config["WAITLIST_LIST_PROVIDER"] = list_waitlist
         app.config["WAITLIST_JOIN_PROVIDER"] = join_waitlist
+        from src.repositories.registration_repositories import SqlWaitlistRepository
+        app.config["WAITLIST_CANCEL_PROVIDER"] = SqlWaitlistRepository().cancel_request
 
     secret_key = os.getenv("SECRET_KEY")
 

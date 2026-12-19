@@ -365,10 +365,10 @@ class SqlWaitlistRepository(WaitlistRepository):
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT WaitlistId, SectionId, Status, Position
-                FROM dbo.Waitlist
-                WHERE StudentId = ?
-                ORDER BY WaitlistId DESC
+                SELECT waitlistID, sectionNo, status, position
+                FROM dbo.WaitlistEntries
+                WHERE studentNO = ?
+                ORDER BY waitlistID DESC
                 """,
                 (student_id,),
             )
@@ -393,9 +393,9 @@ class SqlWaitlistRepository(WaitlistRepository):
             cursor = conn.cursor()
             cursor.execute(
                 """
-                UPDATE dbo.Waitlist
-                SET Status = 'CANCELLED'
-                WHERE StudentId = ? AND SectionId = ? AND Status = 'WAITING'
+                UPDATE dbo.WaitlistEntries
+                SET status = 'Cancelled'
+                WHERE studentNO = ? AND sectionNo = ? AND status = 'Waiting'
                 """,
                 (student_id, section_id),
             )
