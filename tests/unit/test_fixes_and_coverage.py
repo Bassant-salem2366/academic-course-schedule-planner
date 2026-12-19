@@ -182,3 +182,40 @@ def test_sql_gpa_scenario_repository_save_list_compare():
         ("Plan A", 3.25, 6, json.dumps([[3, "A"], [3, "A"]]), "2026-12-19"),
         ("Plan B", 3.00, 6, json.dumps([[3, "B"], [3, "B"]]), "2026-12-19"),
     ]
+
+def test_reset_password_rejects_stale_hash():
+    from unittest.mock import Mock
+    from src.services.auth_tokens import password_fingerprint
+
+    app = create_app("testing")
+    old_hash = "original-password-hash"
+
+    token = generate_token(
+        app.secret_key,
+        202501111,
+        "t@zewailcity.edu.eg",
+        purpose="reset",
+        token_version=password_fingerprint(old_hash),
+    )
+
+    repository = Mock()
+    repository.get_password_hash.return_value = old_hash
+    repository.reset_password.return_value = 0
+
+    with patch(
+        "controllers.account_recovery_controller._get_repository",
+        return_value=repository,
+    ):
+        response = app.test_client().post(
+            f"/reset-password/{token}",
+            data={
+                "password": "NewPassword123!",
+                "confirm_password": "NewPassword123!",
+            },
+        )
+
+    assert response.status_code == 200
+    assert b"already been used" in response.data
+    assert b"updated successfully" not in response.data
+    repository.reset_password.assert_called_once()
+    assert repository.reset_password.call_args.args[2] == old_hash

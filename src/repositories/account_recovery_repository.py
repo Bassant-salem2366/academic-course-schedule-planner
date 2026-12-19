@@ -57,7 +57,7 @@ class SqlAccountRecoveryRepository:
                 conn.rollback()
                 raise
 
-    def reset_password(self, user_id, password_hash):
+    def reset_password(self, user_id, password_hash, expected_old_hash):
         with closing(get_connection()) as conn:
             try:
                 cur = conn.cursor()
@@ -66,10 +66,13 @@ class SqlAccountRecoveryRepository:
                        SET passwordHash = ?,
                            failedAttempts = 0,
                            lockedUntil = NULL
-                       WHERE userID = ?""",
-                    (password_hash, user_id),
+                       WHERE userID = ?
+                         AND passwordHash = ?""",
+                    (password_hash, user_id, expected_old_hash),
                 )
+                updated = cur.rowcount
                 conn.commit()
+                return updated
             except Exception:
                 conn.rollback()
                 raise

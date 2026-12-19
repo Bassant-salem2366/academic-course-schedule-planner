@@ -153,10 +153,19 @@ def reset_password(token):
                 dev_link=None,
             )
 
-        _get_repository().reset_password(
+        updated = _get_repository().reset_password(
             raw_data["user_id"],
             generate_password_hash(new_pw),
+            current_hash,
         )
+        if updated == 0:
+            return render_template(
+                "account_recovery.html",
+                mode="result",
+                error="This reset link has already been used. Please request a new one.",
+                message=None,
+                dev_link=None,
+            )
         return render_template(
             "account_recovery.html",
             mode="result",
