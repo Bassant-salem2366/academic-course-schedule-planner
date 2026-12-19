@@ -156,3 +156,41 @@ All 16 public-page rendering checks passed in manual testing.
   remain pending verification.
 - Full mobile compatibility of authenticated pages is pending.
 
+
+## 10. Section Notifications and Pending Integration
+
+### FR-20 Section Change Notifications
+
+- Integrated SectionChangeNotifier with AdminCourseController.
+- Supports instructor, room and schedule changes.
+- Prevents duplicate notifications within each operation.
+- All 19 section-change tests passed.
+- New notification service coverage: 100%.
+- Full test suite: 244 passed, 0 failed.
+- Combined controller and repository coverage: 60%.
+
+### Pending Database Provider Contracts
+
+FR-11:
+DEGREE_PROGRESS_PROVIDER(student_no) must return:
+- Program courses.
+- Current course codes.
+- Prerequisite rules grouped by course code.
+
+FR-18:
+- SEMESTER_SETTINGS_GET_PROVIDER(semester_id).
+- SEMESTER_SETTINGS_SAVE_PROVIDER(semester_id, settings).
+- Database persistence of semester dates, registration
+  windows and credit limits remains pending.
+
+FR-20:
+SECTION_CHANGE_RECIPIENTS_PROVIDER(section_no) must return
+the enrolled students with userID and universityEmail.
+
+The notification service uses the existing notify_and_email
+function unless a notification provider is injected.
+
+All verification was performed with mocked dependencies.
+Live database integration and actual notification delivery
+remain pending. No SQL modifications were made.
+

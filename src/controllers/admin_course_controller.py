@@ -20,6 +20,33 @@ def get_admin_repository():
 
 from src.services.section_changes import get_section_changes
 
+from src.services.section_change_notifications import SectionChangeNotifier
+
+
+def get_section_change_provider():
+    provider = current_app.config.get("SECTION_CHANGE_PROVIDER")
+
+    if provider is not None:
+        return provider
+
+    recipients = current_app.config.get(
+        "SECTION_CHANGE_RECIPIENTS_PROVIDER"
+    )
+
+    if recipients is None:
+        return None
+
+    notify = current_app.config.get(
+        "SECTION_CHANGE_NOTIFICATION_PROVIDER"
+    )
+
+    if notify is None:
+        from src.models.notification_model import notify_and_email
+        notify = notify_and_email
+
+    return SectionChangeNotifier(recipients, notify)
+
+
 
 admin_course_bp = Blueprint(
     'admin_course',
@@ -494,9 +521,7 @@ def section_form(section_no=None):
 
             if changes:
 
-                provider = current_app.config.get(
-                    'SECTION_CHANGE_PROVIDER'
-                )
+                provider = get_section_change_provider()
 
                 if provider is None:
 

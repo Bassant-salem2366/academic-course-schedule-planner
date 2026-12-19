@@ -286,3 +286,28 @@ def test_notification_unavailable(client, section_model):
     assert response.status_code == 303
 
     section_model.save_section.assert_called_once()
+
+def test_section_notification_recipient_integration(client, section_model):
+    form = make_form()
+    form["room"] = "Room 202"
+
+    recipients = Mock(return_value=[
+        {"userID": 10, "universityEmail": "student@example.com"}
+    ])
+
+    notify = Mock(return_value={"notificationID": 1})
+
+    with patch.dict(app.config, {
+        "SECTION_CHANGE_PROVIDER": None,
+        "SECTION_CHANGE_RECIPIENTS_PROVIDER": recipients,
+        "SECTION_CHANGE_NOTIFICATION_PROVIDER": notify
+    }):
+        response = client.post(
+            "/admin/sections/1/edit",
+            data=form
+        )
+
+    assert response.status_code == 303
+    recipients.assert_called_once_with(1)
+    notify.assert_called_once()
+    assert notify.call_args.kwargs["user_id"] == 10
