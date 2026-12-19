@@ -529,58 +529,35 @@ class RegistrationController:
         user_id=None,
         recipient_email=None,
     ):
-        if get_connection is None:
-            return {"success": False, "message": "Database connection is unavailable."}
+        from src.repositories.registration_repositories import (
+            SqlEnrollmentRepository,
+        )
 
-        conn = None
         try:
-            conn = get_connection()
-            cursor = conn.cursor()
-
-            cursor.execute(
-                """
-                DELETE FROM dbo.Enrollments
-                WHERE StudentId = ? AND SectionId = ? AND Status = 'CONFIRMED'
-                """,
-                (student_id, section_id),
+            result = SqlEnrollmentRepository().drop_with_transaction(
+                student_id,
+                section_id,
             )
-            if cursor.rowcount == 0:
-                conn.rollback()
-                return {
-                    "success": False,
-                    "message": f"Active enrollment for section {section_id} not found.",
-                }
-
-            cursor.execute(
-                """
-                UPDATE dbo.CourseSections
-                SET EnrolledCount = CASE WHEN EnrolledCount > 0 THEN EnrolledCount - 1 ELSE 0 END
-                WHERE SectionId = ?
-                """,
-                (section_id,),
-            )
-
-            conn.commit()
-
-            _send_notification_safely(
-                user_id=user_id,
-                recipient_email=recipient_email,
-                title="Course Dropped",
-                message=f"You have dropped section {section_id}.",
-                notification_type="Drop",
-            )
-
-            return {
-                "success": True,
-                "message": f"Dropped section {section_id} successfully.",
-            }
         except Exception as error:
-            if conn is not None:
-                conn.rollback()
             return {
                 "success": False,
                 "message": f"Could not drop section {section_id}: {error}",
             }
-        finally:
-            if conn is not None:
-                conn.close()
+
+        if result["success"]:
+            try:
+                _send_notification_safely(
+                    user_id=user_id,
+                    recipient_email=recipient_email,
+                    title="Course Dropped",
+                    message=f"You have dropped section {section_id}.",
+                    notification_type="Drop",
+                )
+            except Exception:
+                import logging
+                logging.getLogger(__name__).exception(
+                    "Drop notification failed for section %s",
+                    section_id,
+                )
+
+        return result
