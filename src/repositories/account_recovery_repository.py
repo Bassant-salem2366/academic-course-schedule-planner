@@ -1,5 +1,5 @@
 from contextlib import closing
-from models.db_helper import get_connection
+from src.models.db_helper import get_connection
 
 
 class SqlAccountRecoveryRepository:
