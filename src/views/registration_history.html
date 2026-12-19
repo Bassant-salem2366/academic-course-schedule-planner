@@ -1,0 +1,49 @@
+{% extends "portal_base.html" %}
+
+{% block title %}Registration History | CourseCompass{% endblock %}
+
+{% block content %}
+<h2>Registration History</h2>
+
+<div class="details-card">
+
+    {% if error %}
+        <p class="eligibility-error" role="alert">{{ error }}</p>
+
+    {% elif records %}
+        <div class="table-container">
+            <table class="responsive-table">
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Title</th>
+                        <th>Section</th>
+                        <th>Credits</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td data-label="Course Code">{{ record.course_code }}</td>
+                        <td data-label="Course Title">{{ record.course_name }}</td>
+                        <td data-label="Section">{{ record.section_id }}</td>
+                        <td data-label="Credits">{{ record.credits }}</td>
+                        <td data-label="Status">{{ record.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+        <p>No registration records available.</p>
+    {% endif %}
+
+</div>
+
+<a class="back-button" href="{{ url_for('timetable.index') }}">
+    Back to Timetable
+</a>
+{% endblock %}

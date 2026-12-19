@@ -12,6 +12,7 @@ from models.RegistrationPolicy import RegistrationPolicy
 from models.ScheduleDraft import ScheduleDraft
 from models.profile_model import get_student_profile
 from src.repositories.academic_repository import AcademicDataRepository
+from src.repositories.registration_repositories import SqlEnrollmentRepository
 
 timetable_bp = Blueprint("timetable", __name__)
 
@@ -316,3 +317,25 @@ def drop_course_route(section_id):
     session["timetable_message_ok"] = result["success"]
 
     return redirect(url_for("timetable.index"))
+
+@timetable_bp.route("/student/registration-history")
+def registration_history():
+    repository = (
+        current_app.config.get("ENROLLMENT_REPOSITORY")
+        or SqlEnrollmentRepository()
+    )
+
+    records = []
+    error = None
+
+    try:
+        records = repository.get_registration_history(g.student_id)
+    except Exception:
+        current_app.logger.exception("Could not load registration history")
+        error = "Registration history is currently unavailable."
+
+    return render_template(
+        "registration_history.html",
+        records=records,
+        error=error,
+    )
