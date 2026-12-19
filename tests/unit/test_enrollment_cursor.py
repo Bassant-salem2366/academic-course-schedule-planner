@@ -51,3 +51,37 @@ def test_enrollment_rejects_full_section():
 
     assert full_sections == ["SEC1"]
     assert cursor.execute.call_count == 2
+
+
+def test_transaction_rolls_back_when_second_section_is_full(monkeypatch):
+    from unittest.mock import MagicMock
+    import src.repositories.registration_repositories as repository_module
+
+    conn = MagicMock()
+    cursor = conn.cursor.return_value
+    cursor.fetchone.side_effect = [None, None]
+
+    update_counts = iter([1, 0])
+
+    def execute(sql, params=None):
+        if "UPDATE dbo.CourseSections" in sql:
+            cursor.rowcount = next(update_counts)
+
+    cursor.execute.side_effect = execute
+
+    monkeypatch.setattr(
+        repository_module,
+        "get_connection",
+        lambda: conn,
+    )
+
+    result = SqlEnrollmentRepository().enroll_with_transaction(
+        "S1",
+        [section("SEC1"), section("SEC2")],
+    )
+
+    assert result["success"] is False
+    assert result["full_sections"] == ["SEC2"]
+    conn.rollback.assert_called_once()
+    conn.commit.assert_not_called()
+    conn.close.assert_called_once()

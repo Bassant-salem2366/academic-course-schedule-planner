@@ -303,36 +303,9 @@ class SqlEnrollmentRepository(EnrollmentRepository):
         try:
             conn = get_connection()
             cursor = conn.cursor()
-            for s in sections:
-                cursor.execute(
-                    """
-                    SELECT 1 FROM dbo.Enrollments
-                    WHERE StudentId = ? AND SectionId = ? AND Status = 'CONFIRMED'
-                    """,
-                    (student_id, s["section_id"]),
-                )
-                if cursor.fetchone():
-                    raise ValueError(f"Already enrolled in section {s['section_id']}")
-
-                cursor.execute(
-                    """
-                    UPDATE dbo.CourseSections
-                    SET EnrolledCount = EnrolledCount + 1
-                    WHERE SectionId = ? AND EnrolledCount < Capacity
-                    """,
-                    (s["section_id"],),
-                )
-                if cursor.rowcount == 0:
-                    full_sections.append(s["section_id"])
-                    raise ValueError(f"Section {s['section_id']} is full. Waitlist is available.")
-
-                cursor.execute(
-                    """
-                    INSERT INTO dbo.Enrollments (StudentId, SectionId, Credits, Status)
-                    VALUES (?, ?, ?, 'CONFIRMED')
-                    """,
-                    (student_id, s["section_id"], s["credits"]),
-                )
+            self.enroll_on_cursor(
+                cursor, student_id, sections, full_sections
+            )
 
             cursor.execute(
                 """
