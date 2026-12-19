@@ -170,10 +170,27 @@ def test_notifications_view_and_mark_read():
     assert resp.status_code == 200
     assert b"Section Updated" in resp.data
 
+    with client.session_transaction() as sess:
+        token = sess["notification_csrf"]
+
     with patch("controllers.notification_controller.mark_notification_read") as mock_mark:
-        mark_resp = client.post("/notifications/1/read", follow_redirects=False)
+        mark_resp = client.post(
+            "/notifications/1/read",
+            data={"csrf_token": token},
+            follow_redirects=False,
+        )
     assert mark_resp.status_code == 302
     mock_mark.assert_called_once_with(1, 202507533)
+
+    with patch("controllers.notification_controller.mark_notification_read") as mock_mark:
+        missing_resp = client.post("/notifications/1/read")
+        invalid_resp = client.post(
+            "/notifications/1/read",
+            data={"csrf_token": "invalid-token"},
+        )
+    assert missing_resp.status_code == 403
+    assert invalid_resp.status_code == 403
+    mock_mark.assert_not_called()
 
 
 

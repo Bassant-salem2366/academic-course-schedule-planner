@@ -1,4 +1,6 @@
-from flask import Blueprint, redirect, render_template, session, url_for
+import secrets
+
+from flask import Blueprint, abort, redirect, render_template, request, session, url_for
 from models.notification_model import get_user_notifications, mark_notification_read
 
 notification_bp = Blueprint("notifications", __name__)
@@ -9,6 +11,9 @@ def view_notifications():
     user_id = session.get("userID")
     if not user_id:
         return redirect(url_for("auth.login"))
+
+    if "notification_csrf" not in session:
+        session["notification_csrf"] = secrets.token_urlsafe(32)
 
     items = get_user_notifications(user_id)
     unread_count = sum(1 for item in items if not item["isRead"])
@@ -24,6 +29,11 @@ def mark_read(notification_id):
     user_id = session.get("userID")
     if not user_id:
         return redirect(url_for("auth.login"))
+
+    token = request.form.get("csrf_token", "")
+    expected = session.get("notification_csrf", "")
+    if not expected or not secrets.compare_digest(token, expected):
+        abort(403)
 
     mark_notification_read(notification_id, user_id)
     return redirect(url_for("notifications.view_notifications"))

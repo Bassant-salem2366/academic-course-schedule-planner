@@ -24,6 +24,7 @@
           </p>
           {% if not n.isRead %}
             <form method="POST" action="{{ url_for('notifications.mark_read', notification_id=n.notificationID) }}">
+              <input type="hidden" name="csrf_token" value="{{ session.notification_csrf }}">
               <button type="submit">Mark as Read</button>
             </form>
           {% else %}

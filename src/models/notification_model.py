@@ -8,56 +8,68 @@ except ImportError:
 
 def create_notification(user_id, title, message, notification_type="General", email_sent=False):
     conn = get_connection()
-    cur = conn.cursor()
-    cur.execute(
-        """INSERT INTO dbo.Notifications (userID, title, message, notificationType, emailSent)
-           OUTPUT INSERTED.notificationID
-           VALUES (?, ?, ?, ?, ?)""",
-        (user_id, title, message, notification_type, 1 if email_sent else 0),
-    )
-    row = cur.fetchone()
-    conn.commit()
-    conn.close()
-    return row[0] if row else None
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """INSERT INTO dbo.Notifications (userID, title, message, notificationType, emailSent)
+               OUTPUT INSERTED.notificationID
+               VALUES (?, ?, ?, ?, ?)""",
+            (user_id, title, message, notification_type, 1 if email_sent else 0),
+        )
+        row = cur.fetchone()
+        conn.commit()
+        return row[0] if row else None
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def get_user_notifications(user_id, unread_only=False):
     conn = get_connection()
-    cur = conn.cursor()
-    query = """SELECT notificationID, title, message, notificationType, isRead, emailSent, createdAt
-               FROM dbo.Notifications
-               WHERE userID = ?"""
-    if unread_only:
-        query += " AND isRead = 0"
-    query += " ORDER BY createdAt DESC"
-    cur.execute(query, (user_id,))
-    rows = cur.fetchall()
-    conn.close()
-    return [
-        {
-            "notificationID": r[0],
-            "title": r[1],
-            "message": r[2],
-            "notificationType": r[3],
-            "isRead": bool(r[4]),
-            "emailSent": bool(r[5]),
-            "createdAt": r[6],
-        }
-        for r in rows
-    ]
+    try:
+        cur = conn.cursor()
+        query = """SELECT notificationID, title, message, notificationType, isRead, emailSent, createdAt
+                   FROM dbo.Notifications
+                   WHERE userID = ?"""
+        if unread_only:
+            query += " AND isRead = 0"
+        query += " ORDER BY createdAt DESC"
+        cur.execute(query, (user_id,))
+        rows = cur.fetchall()
+        return [
+            {
+                "notificationID": r[0],
+                "title": r[1],
+                "message": r[2],
+                "notificationType": r[3],
+                "isRead": bool(r[4]),
+                "emailSent": bool(r[5]),
+                "createdAt": r[6],
+            }
+            for r in rows
+        ]
+    finally:
+        conn.close()
 
 
 def mark_notification_read(notification_id, user_id):
     conn = get_connection()
-    cur = conn.cursor()
-    cur.execute(
-        "UPDATE dbo.Notifications SET isRead = 1 WHERE notificationID = ? AND userID = ?",
-        (notification_id, user_id),
-    )
-    updated = cur.rowcount > 0
-    conn.commit()
-    conn.close()
-    return updated
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "UPDATE dbo.Notifications SET isRead = 1 WHERE notificationID = ? AND userID = ?",
+            (notification_id, user_id),
+        )
+        updated = cur.rowcount > 0
+        conn.commit()
+        return updated
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def notify_and_email(user_id, recipient_email, title, message, notification_type="General"):
