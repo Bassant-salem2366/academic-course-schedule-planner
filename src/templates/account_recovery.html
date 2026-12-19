@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CourseCompass - Account Recovery</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}">
+</head>
+<body>
+  <div style="max-width: 480px; margin: 40px auto; padding: 24px; border: 1px solid #ddd; border-radius: 8px;">
+    {% if mode == "activate_request" %}
+      <h2>Activate Your Account (FR-01)</h2>
+      <form method="POST">
+        <label>University Email:</label><br>
+        <input type="email" name="email" required placeholder="name@zewailcity.edu.eg" style="width:100%; padding:8px; margin:8px 0;">
+        <button type="submit">Send Activation Link</button>
+      </form>
+    {% elif mode == "reset_request" %}
+      <h2>Reset Password (FR-03)</h2>
+      <form method="POST">
+        <label>University Email:</label><br>
+        <input type="email" name="email" required placeholder="name@zewailcity.edu.eg" style="width:100%; padding:8px; margin:8px 0;">
+        <button type="submit">Send Reset Link</button>
+      </form>
+    {% elif mode == "reset_form" %}
+      <h2>Set New Password</h2>
+      <form method="POST">
+        <label>New Password (min 8 characters):</label><br>
+        <input type="password" name="password" minlength="8" required style="width:100%; padding:8px; margin:8px 0;">
+        <label>Confirm Password:</label><br>
+        <input type="password" name="confirm_password" minlength="8" required style="width:100%; padding:8px; margin:8px 0;">
+        <button type="submit">Update Password</button>
+      </form>
+    {% else %}
+      <h2>Account Status</h2>
+    {% endif %}
+
+    {% if error %}
+      <p style="color: red; margin-top: 12px;"><strong>{{ error }}</strong></p>
+    {% endif %}
+    {% if message %}
+      <p style="color: green; margin-top: 12px;"><strong>{{ message }}</strong></p>
+    {% endif %}
+    {% if dev_link %}
+      <p><a href="{{ dev_link }}">{{ dev_link }}</a></p>
+    {% endif %}
+
+    <p style="margin-top: 20px;"><a href="{{ url_for('auth.login') }}">Back to Login</a></p>
+  </div>
+</body>
+</html>
