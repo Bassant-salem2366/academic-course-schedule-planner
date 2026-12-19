@@ -111,3 +111,16 @@ manual usability and browser compatibility testing.
 - Login endpoint: HTTP 200.
 - Live database connectivity: pending team verification.
 
+
+
+## 8. Final Integrated Re-verification
+
+- Date: 19 December 2026.
+- Integrated baseline: main (654185f).
+- Unit and integration tests: 235 passed, 0 failed.
+- Docker image build: PASSED.
+- Environment template loading: PASSED.
+- Microsoft ODBC Driver 18: VERIFIED.
+- FAQ, Login, Activate and Forgot Password: HTTP 200.
+- Live database connectivity: pending team verification.
+- SMTP delivery: not verified by this smoke test.
