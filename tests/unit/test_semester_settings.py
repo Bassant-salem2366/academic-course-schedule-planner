@@ -335,3 +335,25 @@ def test_semester_save_errors(
     )
 
     assert expected_message.encode() in response.data
+
+def test_injected_semester_repository():
+    repository = Mock()
+    repository.get_semesters.return_value = [
+        Mock(semesterID=1, name="Spring 2027")
+    ]
+
+    test_app = create_app("testing", service_overrides={
+        "ADMIN_COURSE_REPOSITORY": repository
+    })
+
+    client = test_app.test_client()
+
+    with client.session_transaction() as session:
+        session["role"] = "Administrator"
+        session["userID"] = 1
+
+    response = client.get("/admin/semesters")
+
+    assert response.status_code == 200
+    assert b"Spring 2027" in response.data
+    repository.get_semesters.assert_called_once()

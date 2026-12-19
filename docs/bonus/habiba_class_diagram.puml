@@ -4,6 +4,10 @@ skinparam classAttributeIconSize 0
 
 package "Controllers" {
 
+    class AdminCourseController <<module>>
+    class SemesterController <<module>>
+
+
     class CourseController <<module>> {
         +catalog()
         +details(code)
@@ -27,6 +31,17 @@ package "Controllers" {
 }
 
 package "Repositories" {
+
+    class AdminCourseRepository {
+        +get_all_courses()
+        +get_all_sections()
+        +save_section()
+        +get_semesters()
+        +add_course()
+        +update_course()
+        +archive_course()
+    }
+
 
     class AcademicRepository {
         +get_catalog(search)
@@ -90,10 +105,17 @@ package "Services" {
 
 package "Models" {
 
+    class AdminCourseModel <<module>>
+
+
     class CourseModel <<module>>
 
     class ProfileModel <<module>>
 }
+
+AdminCourseController ..> AdminCourseRepository
+SemesterController ..> AdminCourseRepository
+AdminCourseRepository ..> AdminCourseModel
 
 AcademicRepository <|-- AcademicDataRepository
 
@@ -124,7 +146,7 @@ ScheduleExporter --> ExportStrategy
 package "Application Initialization" {
 
     class ApplicationModule <<module>> {
-        +create_app(config_name): Flask
+        +create_app(config_name, service_overrides): Flask
     }
 
     class FlaskApplication <<framework>> {
@@ -150,5 +172,6 @@ note right of ApplicationModule
     Development configuration
     Testing configuration
     Production configuration
+    Optional service overrides
 end note
 @enduml

@@ -91,7 +91,7 @@ def _schedule_export_provider(student_no, schedule_type):
         conn.close()
 
 
-def create_app(config_name=None):
+def create_app(config_name=None, service_overrides=None):
 
     if config_name is None:
         config_name = os.getenv(
@@ -134,6 +134,14 @@ def create_app(config_name=None):
         )
 
     app.secret_key = secret_key or secrets.token_hex(32)
+
+    if service_overrides is not None:
+        for key, value in service_overrides.items():
+            if not key.endswith(("_PROVIDER", "_REPOSITORY")):
+                raise ValueError("Invalid service override")
+
+            app.config[key] = value
+
 
     app.jinja_loader = ChoiceLoader([
         app.jinja_loader,

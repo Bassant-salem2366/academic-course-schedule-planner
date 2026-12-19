@@ -5,7 +5,15 @@ from flask import Blueprint, render_template
 from flask import session, request, abort
 from flask import redirect, url_for, flash, current_app
 
-from src.models.admin_course import get_semesters
+from src.repositories.admin_course_repository import AdminCourseRepository
+
+
+def get_semesters():
+    repository = current_app.config.get("ADMIN_COURSE_REPOSITORY")
+    if repository is None:
+        repository = AdminCourseRepository()
+    return repository.get_semesters()
+
 from src.services.semester_settings import validate_semester_settings
 
 

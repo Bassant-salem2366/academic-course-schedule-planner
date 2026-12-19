@@ -206,3 +206,62 @@ def test_print_schedule(client):
     assert b"CSAI203" in response.data
     assert b"Room 101" in response.data
     assert b"Print Schedule" in response.data
+
+def test_export_missing_user_id(client):
+    with client.session_transaction() as session:
+        session.pop("userID", None)
+
+    response = client.get(
+        "/student/timetable/export/draft/pdf"
+    )
+
+    assert response.status_code == 403
+
+
+def test_export_invalid_file_type(client):
+    response = client.get(
+        "/student/timetable/export/draft/csv"
+    )
+
+    assert response.status_code == 404
+
+
+def test_export_missing_profile(client):
+    with patch(
+        "src.controllers.export_controller.get_student_profile",
+        return_value=None
+    ):
+        response = client.get(
+            "/student/timetable/export/draft/pdf"
+        )
+
+    assert response.status_code == 403
+
+
+def test_export_provider_failure(client):
+    provider = Mock(side_effect=RuntimeError("Unavailable"))
+
+    with patch.dict(app.config, {
+        "SCHEDULE_EXPORT_PROVIDER": provider
+    }):
+        response = client.get(
+            "/student/timetable/export/draft/pdf"
+        )
+
+    assert response.status_code == 503
+
+
+def test_export_invalid_data(client):
+    data = make_data()
+    data.pop("start_date")
+
+    provider = Mock(return_value=data)
+
+    with patch.dict(app.config, {
+        "SCHEDULE_EXPORT_PROVIDER": provider
+    }):
+        response = client.get(
+            "/student/timetable/export/draft/ics"
+        )
+
+    assert response.status_code == 503

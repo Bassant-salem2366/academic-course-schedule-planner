@@ -173,3 +173,56 @@ def test_program_courses_page(mock_profile, mock_completed):
     assert response.status_code == 200
     assert b"Locked" in response.data
     assert b"CSAI101" in response.data
+
+
+def test_progress_missing_user_id():
+    client = app.test_client()
+
+    with client.session_transaction() as session:
+        session["role"] = "Student"
+
+    response = client.get("/student/progress")
+
+    assert response.status_code == 403
+
+
+def test_progress_missing_profile():
+    repository = Mock()
+    repository.get_student_profile.return_value = None
+
+    client = app.test_client()
+
+    with client.session_transaction() as session:
+        session["role"] = "Student"
+        session["userID"] = 1
+
+    with patch.dict(app.config, {
+        "ACADEMIC_REPOSITORY": repository
+    }):
+        response = client.get("/student/progress")
+
+    assert response.status_code == 200
+    assert b"Student profile is unavailable." in response.data
+
+
+def test_progress_provider_failure():
+    repository = Mock()
+    repository.get_student_profile.return_value = make_student()
+
+    provider = Mock(side_effect=RuntimeError("Unavailable"))
+
+    client = app.test_client()
+
+    with client.session_transaction() as session:
+        session["role"] = "Student"
+        session["userID"] = 1
+
+    with patch.dict(app.config, {
+        "ACADEMIC_REPOSITORY": repository,
+        "DEGREE_PROGRESS_PROVIDER": provider
+    }):
+        response = client.get("/student/progress")
+
+    assert response.status_code == 200
+    assert b"Degree progress data is currently unavailable." in response.data
+    assert b"25.0%" in response.data
