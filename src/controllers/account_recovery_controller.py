@@ -1,7 +1,7 @@
 from flask import Blueprint, current_app, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 
-from models.db_helper import get_connection
+from src.repositories.account_recovery_repository import SqlAccountRecoveryRepository
 from src.services.auth_tokens import generate_token, password_fingerprint, verify_token
 from src.services.email_adapter import SmtpEmailAdapter
 
@@ -12,33 +12,19 @@ def _get_email_adapter():
     return current_app.config.get("EMAIL_ADAPTER") or SmtpEmailAdapter()
 
 
-def _find_user_by_email(email):
-    conn = get_connection()
-    cur = conn.cursor()
-    cur.execute(
-        "SELECT userID, fullName, universityEmail, accountStatus, passwordHash FROM Users WHERE LOWER(universityEmail) = LOWER(?)",
-        (email,),
+def _get_repository():
+    return (
+        current_app.config.get("ACCOUNT_RECOVERY_REPOSITORY")
+        or SqlAccountRecoveryRepository()
     )
-    row = cur.fetchone()
-    conn.close()
-    if not row:
-        return None
-    return {
-        "userID": row[0],
-        "fullName": row[1],
-        "universityEmail": row[2],
-        "accountStatus": row[3],
-        "passwordHash": row[4],
-    }
+
+
+def _find_user_by_email(email):
+    return _get_repository().find_by_email(email)
 
 
 def _get_password_hash(user_id):
-    conn = get_connection()
-    cur = conn.cursor()
-    cur.execute("SELECT passwordHash FROM Users WHERE userID = ?", (user_id,))
-    row = cur.fetchone()
-    conn.close()
-    return row[0] if row else None
+    return _get_repository().get_password_hash(user_id)
 
 
 @account_recovery_bp.route("/activate", methods=["GET", "POST"])
@@ -75,15 +61,7 @@ def confirm_activation(token):
     if err:
         return render_template("account_recovery.html", mode="result", error=err, message=None, dev_link=None)
 
-    conn = get_connection()
-    cur = conn.cursor()
-    cur.execute(
-        "UPDATE Users SET accountStatus = 'Active', failedAttempts = 0, lockedUntil = NULL WHERE userID = ? AND accountStatus = 'Pending'",
-        (data["user_id"],),
-    )
-    updated = cur.rowcount
-    conn.commit()
-    conn.close()
+    updated = _get_repository().activate(data["user_id"])
 
     if updated == 0:
         return render_template(
@@ -175,14 +153,10 @@ def reset_password(token):
                 dev_link=None,
             )
 
-        conn = get_connection()
-        cur = conn.cursor()
-        cur.execute(
-            "UPDATE Users SET passwordHash = ?, failedAttempts = 0, lockedUntil = NULL WHERE userID = ?",
-            (generate_password_hash(new_pw), raw_data["user_id"]),
+        _get_repository().reset_password(
+            raw_data["user_id"],
+            generate_password_hash(new_pw),
         )
-        conn.commit()
-        conn.close()
         return render_template(
             "account_recovery.html",
             mode="result",

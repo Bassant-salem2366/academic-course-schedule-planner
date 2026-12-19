@@ -79,7 +79,7 @@ def test_confirm_activation_valid_and_invalid_token():
     conn, cur = _fake_conn()
     valid_token = generate_token(app.secret_key, 202501111, "t@zewailcity.edu.eg", purpose="activation")
 
-    with patch("controllers.account_recovery_controller.get_connection", return_value=conn):
+    with patch("src.repositories.account_recovery_repository.get_connection", return_value=conn):
         ok_resp = app.test_client().get(f"/activate/{valid_token}")
     assert ok_resp.status_code == 200
     assert b"now active" in ok_resp.data
@@ -119,7 +119,7 @@ def test_reset_password_valid_mismatch_and_short():
 
     conn, cur = _fake_conn(fetchone_value=(old_hash,))
 
-    with patch("controllers.account_recovery_controller.get_connection",
+    with patch("src.repositories.account_recovery_repository.get_connection",
                return_value=conn):
 
         short_resp = app.test_client().post(
