@@ -124,3 +124,35 @@ manual usability and browser compatibility testing.
 - FAQ, Login, Activate and Forgot Password: HTTP 200.
 - Live database connectivity: pending team verification.
 - SMTP delivery: not verified by this smoke test.
+
+
+## 9. Browser Compatibility and Usability
+
+Date: 19 December 2026.
+Environment: macOS with Docker.
+
+### NFR-06: Desktop Browser Smoke Testing
+
+| Browser | Login | FAQ | Activation | Password Reset |
+|---------|-------|-----|------------|----------------|
+| Safari | PASS | PASS | PASS | PASS |
+| Google Chrome | PASS | PASS | PASS | PASS |
+| Firefox | PASS | PASS | PASS | PASS |
+| Microsoft Edge | PASS | PASS | PASS | PASS |
+
+All 16 public-page rendering checks passed in manual testing.
+
+### NFR-03: Mobile Usability
+
+- Browser: Firefox Responsive Design Mode.
+- Viewport: 320 x 480.
+- FAQ navigation, layout and text rendering: PASS.
+- No visible overlapping elements in the tested view.
+
+### Verification Limitations
+
+- Authenticated workflows require live database integration.
+- End-to-end registration and the three-click requirement
+  remain pending verification.
+- Full mobile compatibility of authenticated pages is pending.
+
