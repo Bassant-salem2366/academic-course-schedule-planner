@@ -8,6 +8,10 @@ from src.services.email_adapter import SmtpEmailAdapter
 account_recovery_bp = Blueprint("account_recovery", __name__)
 
 
+def _get_email_adapter():
+    return current_app.config.get("EMAIL_ADAPTER") or SmtpEmailAdapter()
+
+
 def _find_user_by_email(email):
     conn = get_connection()
     cur = conn.cursor()
@@ -26,30 +30,28 @@ def _find_user_by_email(email):
 def request_activation():
     message = None
     error = None
-    dev_link = None
 
     if request.method == "POST":
         email = request.form.get("email", "").strip()
         user = _find_user_by_email(email)
-        if not user:
-            message = "If that email exists in our system, an activation link has been prepared."
-        elif user["accountStatus"] == "Active":
-            message = "This account is already active. You can log in."
+        generic_msg = "If that email exists and needs activation, an activation link has been sent."
+
+        if not user or user["accountStatus"] == "Active":
+            message = generic_msg
         else:
             token = generate_token(current_app.secret_key, user["userID"], user["universityEmail"], purpose="activation")
             link = url_for("account_recovery.confirm_activation", token=token, _external=True)
-            sent = SmtpEmailAdapter().send(
+            sent = _get_email_adapter().send(
                 user["universityEmail"],
                 "CourseCompass - Activate Your Account",
                 f"Hello {user['fullName']},\n\nActivate your account using this link (valid for 1 hour):\n{link}\n",
             )
             if sent:
-                message = "Activation email sent! Check your inbox."
+                message = generic_msg
             else:
-                message = "SMTP is not configured locally. Use the activation link below:"
-                dev_link = link
+                error = "Unable to send activation email right now. Please try again later or contact support."
 
-    return render_template("account_recovery.html", mode="activate_request", message=message, error=error, dev_link=dev_link)
+    return render_template("account_recovery.html", mode="activate_request", message=message, error=error, dev_link=None)
 
 
 @account_recovery_bp.route("/activate/<token>", methods=["GET"])
@@ -79,28 +81,28 @@ def confirm_activation(token):
 def forgot_password():
     message = None
     error = None
-    dev_link = None
 
     if request.method == "POST":
         email = request.form.get("email", "").strip()
         user = _find_user_by_email(email)
+        generic_msg = "If that email exists in our system, a password reset link has been sent."
+
         if not user:
-            message = "If that email exists in our system, a password reset link has been prepared."
+            message = generic_msg
         else:
             token = generate_token(current_app.secret_key, user["userID"], user["universityEmail"], purpose="reset")
             link = url_for("account_recovery.reset_password", token=token, _external=True)
-            sent = SmtpEmailAdapter().send(
+            sent = _get_email_adapter().send(
                 user["universityEmail"],
                 "CourseCompass - Password Reset Request",
                 f"Hello {user['fullName']},\n\nReset your password using this link (valid for 1 hour):\n{link}\n",
             )
             if sent:
-                message = "Password reset email sent! Check your inbox."
+                message = generic_msg
             else:
-                message = "SMTP is not configured locally. Use the reset link below:"
-                dev_link = link
+                error = "Unable to send password reset email right now. Please try again later or contact support."
 
-    return render_template("account_recovery.html", mode="reset_request", message=message, error=error, dev_link=dev_link)
+    return render_template("account_recovery.html", mode="reset_request", message=message, error=error, dev_link=None)
 
 
 @account_recovery_bp.route("/reset-password/<token>", methods=["GET", "POST"])

@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from models.db_helper import get_connection
 
+
 def ensure_seed_users():
     conn = get_connection()
     cur = conn.cursor()
@@ -19,6 +20,7 @@ def ensure_seed_users():
         )
         conn.commit()
     conn.close()
+
 
 def authenticate_user(identifier, password):
     ensure_seed_users()
@@ -41,6 +43,10 @@ def authenticate_user(identifier, password):
     if status == "Deactivated":
         conn.close()
         return None, "Account is deactivated. Please contact the administrator."
+
+    if status == "Pending":
+        conn.close()
+        return None, "Account is not activated yet. Please activate your account first."
 
     if locked_until and now < locked_until:
         conn.close()
