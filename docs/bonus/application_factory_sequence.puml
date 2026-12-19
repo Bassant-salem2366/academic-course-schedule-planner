@@ -9,7 +9,7 @@ participant Flask as App
 participant "Environment Variables" as Env
 participant Blueprints as BP
 
-Runner -> Factory: create_app(config_name)
+Runner -> Factory: create_app(config_name, service_overrides)
 
 opt Configuration name not provided
     Factory -> Env: Read APP_CONFIG
@@ -36,9 +36,17 @@ else Valid configuration
 
     else Valid security configuration
 
-        Factory -> App: Configure secret key and templates
+        Factory -> App: Configure secret key
 
-        loop 14 registered Blueprints
+        opt Service overrides supplied
+            loop Each provider or repository
+                Factory -> App: Set service in app.config
+            end
+        end
+
+        Factory -> App: Configure template loaders
+
+        loop Registered Blueprints
             Factory -> App: register_blueprint()
             App -> BP: Register routes
         end
