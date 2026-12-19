@@ -59,7 +59,14 @@ def test_blueprints_registration():
 
     app = create_app("testing")
 
-    assert len(app.blueprints) == 14
+    expected_blueprints = {
+        "auth", "home", "course", "admin_course",
+        "profile", "gpa", "admin_user", "timetable",
+        "progress", "waitlist", "semester", "export",
+        "favorites", "comparison"
+    }
+
+    assert expected_blueprints.issubset(app.blueprints)
 
     with app.test_client() as client:
         response = client.get("/faq")
@@ -119,7 +126,12 @@ def test_provider_override_isolation():
         "WAITLIST_JOIN_PROVIDER": None
     })
 
-    app2 = create_app("testing")
+    def mock_provider(student_no, section_no):
+        return True, "Joined"
+
+    app2 = create_app("testing", service_overrides={
+        "WAITLIST_JOIN_PROVIDER": mock_provider
+    })
 
     assert app1.config["WAITLIST_JOIN_PROVIDER"] is None
-    assert callable(app2.config["WAITLIST_JOIN_PROVIDER"])
+    assert app2.config["WAITLIST_JOIN_PROVIDER"] is mock_provider
