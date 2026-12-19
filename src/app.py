@@ -32,6 +32,7 @@ from src.controllers.export_controller import export_bp
 from src.controllers.favorites_controller import favorites_bp
 from src.controllers.comparison_controller import comparison_bp
 from controllers.account_recovery_controller import account_recovery_bp
+from controllers.notification_controller import notification_bp
 from db import get_connection
 
 
@@ -156,6 +157,7 @@ def create_app(config_name=None):
     app.register_blueprint(export_bp)
     app.register_blueprint(favorites_bp)
     app.register_blueprint(account_recovery_bp)
+    app.register_blueprint(notification_bp)
     app.register_blueprint(comparison_bp)
 
     return app
