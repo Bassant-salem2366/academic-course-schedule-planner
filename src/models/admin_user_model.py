@@ -1,5 +1,7 @@
+import secrets
 from werkzeug.security import generate_password_hash
 from models.db_helper import get_connection
+
 
 def search_users(query=""):
     conn = get_connection()
@@ -26,9 +28,11 @@ def search_users(query=""):
         for r in rows
     ]
 
+
 def _active_admin_count(cur):
     cur.execute("SELECT COUNT(*) FROM Users WHERE role = 'Administrator' AND accountStatus = 'Active'")
     return cur.fetchone()[0]
+
 
 def update_user_status(target_id, new_status):
     if new_status not in ("Active", "Deactivated"):
@@ -55,6 +59,7 @@ def update_user_status(target_id, new_status):
     conn.close()
     return f"User {target_id} status updated to {new_status}.", None
 
+
 def update_user_role(target_id, new_role):
     if new_role not in ("Student", "Administrator"):
         return None, "Invalid role."
@@ -77,13 +82,15 @@ def update_user_role(target_id, new_role):
     conn.close()
     return f"User {target_id} role changed to {new_role}.", None
 
-def trigger_password_reset(target_id, temp_password="TempPass123!"):
+
+def trigger_password_reset(target_id, temp_password=None):
+    generated_pw = temp_password or secrets.token_urlsafe(9)
     conn = get_connection()
     cur = conn.cursor()
     cur.execute(
         "UPDATE Users SET passwordHash = ?, failedAttempts = 0, lockedUntil = NULL WHERE userID = ?",
-        (generate_password_hash(temp_password), target_id),
+        (generate_password_hash(generated_pw), target_id),
     )
     conn.commit()
     conn.close()
-    return f"Password reset for user {target_id} (temporary password: {temp_password}).", None
+    return f"Password reset for user {target_id} (temporary password: {generated_pw}).", None

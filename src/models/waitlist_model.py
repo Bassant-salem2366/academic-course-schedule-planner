@@ -35,6 +35,20 @@ def list_waitlist(student_no):
 def join_waitlist(student_no, section_no):
     conn = get_connection()
     cur = conn.cursor()
+
+    cur.execute(
+        "SELECT capacity, enrolledCount FROM dbo.Section WHERE sectionNo = ?",
+        (section_no,),
+    )
+    section = cur.fetchone()
+    if not section:
+        conn.close()
+        return False, "Section not found."
+    capacity, enrolled_count = section
+    if capacity is not None and enrolled_count is not None and enrolled_count < capacity:
+        conn.close()
+        return False, "This section still has open seats. Please register directly instead of joining the waitlist."
+
     cur.execute(
         "SELECT 1 FROM dbo.WaitlistEntries WHERE studentNO = ? AND sectionNo = ?",
         (student_no, section_no),

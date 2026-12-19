@@ -36,6 +36,7 @@
       <td>{{ u.accountStatus }}</td>
       <td>
         <form method="POST" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="userID" value="{{ u.userID }}">
           <input type="hidden" name="action" value="toggle_status">
           {% if u.accountStatus == 'Active' %}
@@ -47,12 +48,14 @@
           {% endif %}
         </form>
         <form method="POST" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="userID" value="{{ u.userID }}">
           <input type="hidden" name="action" value="change_role">
           <input type="hidden" name="newRole" value="{{ 'Student' if u.role == 'Administrator' else 'Administrator' }}">
           <button type="submit">Make {{ 'Student' if u.role == 'Administrator' else 'Admin' }}</button>
         </form>
         <form method="POST" style="display:inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="userID" value="{{ u.userID }}">
           <input type="hidden" name="action" value="reset_password">
           <button type="submit">Reset Password</button>
