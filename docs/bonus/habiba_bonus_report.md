@@ -136,4 +136,36 @@ Workflow:
 - Export Strategy Sequence Diagram.
 - Application Factory Initialization Sequence Diagram.
 
+## Re-verification - 19 December 2026
 
+### Architecture Improvements
+
+- Application Factory dependency injection.
+- Admin Course Repository implementation.
+- Semester Controller repository integration.
+- Updated UML class and sequence diagrams.
+- Resolved integration conflict with the updated main branch.
+
+### Testing Results
+
+- Passed: 235 tests.
+- Failed: 0 tests.
+- Combined controller and repository statement coverage: 60%.
+- Application Factory: 12 tests passed.
+- Admin Course Repository: 100%.
+- Export Controller: 100%.
+- Favorites Controller: 100%.
+- Progress Controller: 100%.
+- Waitlist Controller: 100%.
+- Admin Course Controller: 88%.
+- Semester Controller: 98%.
+
+### Outstanding Issues
+
+- Team-wide coverage target of 80% not yet achieved.
+- GitHub CI verification pending.
+- Live database verification pending.
+
+The previous waitlist test failure is resolved after integrating PR #19.
+These results supersede earlier testing results.
+No SQL schema modifications were made as part of Habiba's changes.

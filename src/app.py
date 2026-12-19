@@ -31,6 +31,8 @@ from src.controllers.semester_controller import semester_bp
 from src.controllers.export_controller import export_bp
 from src.controllers.favorites_controller import favorites_bp
 from src.controllers.comparison_controller import comparison_bp
+from controllers.account_recovery_controller import account_recovery_bp
+from controllers.notification_controller import notification_bp
 from db import get_connection
 
 
@@ -89,7 +91,7 @@ def _schedule_export_provider(student_no, schedule_type):
         conn.close()
 
 
-def create_app(config_name=None):
+def create_app(config_name=None, service_overrides=None):
 
     if config_name is None:
         config_name = os.getenv(
@@ -117,11 +119,12 @@ def create_app(config_name=None):
         PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
         SCHEDULE_EXPORT_PROVIDER=_schedule_export_provider,
     )
-    from src.repositories.bassant_repositories import SqlFavoriteRepository
-    app.config["FAVORITES_REPOSITORY"] = SqlFavoriteRepository()
-    from src.models.waitlist_model import list_waitlist, join_waitlist
-    app.config["WAITLIST_LIST_PROVIDER"] = list_waitlist
-    app.config["WAITLIST_JOIN_PROVIDER"] = join_waitlist
+    if config_name != "testing":
+        from src.repositories.bassant_repositories import SqlFavoriteRepository
+        from src.models.waitlist_model import list_waitlist, join_waitlist
+        app.config["FAVORITES_REPOSITORY"] = SqlFavoriteRepository()
+        app.config["WAITLIST_LIST_PROVIDER"] = list_waitlist
+        app.config["WAITLIST_JOIN_PROVIDER"] = join_waitlist
 
     secret_key = os.getenv("SECRET_KEY")
 
@@ -131,6 +134,14 @@ def create_app(config_name=None):
         )
 
     app.secret_key = secret_key or secrets.token_hex(32)
+
+    if service_overrides is not None:
+        for key, value in service_overrides.items():
+            if not key.endswith(("_PROVIDER", "_REPOSITORY")):
+                raise ValueError("Invalid service override")
+
+            app.config[key] = value
+
 
     app.jinja_loader = ChoiceLoader([
         app.jinja_loader,
@@ -153,6 +164,8 @@ def create_app(config_name=None):
     app.register_blueprint(semester_bp)
     app.register_blueprint(export_bp)
     app.register_blueprint(favorites_bp)
+    app.register_blueprint(account_recovery_bp)
+    app.register_blueprint(notification_bp)
     app.register_blueprint(comparison_bp)
 
     return app

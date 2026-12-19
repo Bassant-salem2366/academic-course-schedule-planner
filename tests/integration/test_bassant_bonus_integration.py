@@ -44,7 +44,8 @@ def test_authenticated_student_can_calculate_target_gpa():
     }
 
     with patch("controllers.gpa_controller.get_student_profile", return_value=fake_student), \
-         patch("controllers.gpa_controller.calculate_gpa_summary", return_value=fake_summary):
+         patch("controllers.gpa_controller.calculate_gpa_summary", return_value=fake_summary), \
+         patch("controllers.gpa_controller.scenario_repo.list_scenarios", return_value=[]):
         resp = client.post(
             "/student/gpa",
             data={"action": "target", "target_gpa": "3.3", "remaining_credits": "30"},
