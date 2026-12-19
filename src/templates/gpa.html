@@ -43,11 +43,70 @@
         </select>
       </div><br>
     {% endfor %}
-    <button type="submit">Calculate Projected GPA</button>
+    <div>
+      Scenario Name (optional, to save):
+      <input type="text" name="scenario_name" maxlength="100" placeholder="e.g. All A Semester">
+    </div><br>
+    <button type="submit" name="action" value="project">Calculate Projected GPA</button>
+    <button type="submit" name="action" value="save_scenario">Save Scenario</button>
   </form>
 
   {% if summary.projected_gpa is not none %}
     <p style="color: green;"><strong>Projected Cumulative GPA:</strong> {{ summary.projected_gpa }}</p>
+  {% endif %}
+  {% if scenario_message %}
+    <p style="color: green;"><strong>{{ scenario_message }}</strong></p>
+  {% endif %}
+  {% if scenario_error %}
+    <p style="color: red;"><strong>{{ scenario_error }}</strong></p>
+  {% endif %}
+
+  <hr>
+  <h3>Saved GPA Scenarios (FR-23)</h3>
+  {% if saved_scenarios %}
+    <table border="1" cellpadding="6">
+      <tr><th>Scenario Name</th><th>Projected GPA</th><th>Added Credits</th></tr>
+      {% for sc in saved_scenarios %}
+      <tr>
+        <td>{{ sc.name }}</td>
+        <td>{{ sc.projected_gpa }}</td>
+        <td>{{ sc.added_credits }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    {% if saved_scenarios|length >= 2 %}
+      <h4>Compare Two Scenarios</h4>
+      <form method="POST">
+        <input type="hidden" name="action" value="compare_scenarios">
+        Scenario A:
+        <select name="scenario_a">
+          {% for sc in saved_scenarios %}
+            <option value="{{ sc.name }}">{{ sc.name }}</option>
+          {% endfor %}
+        </select>
+        Scenario B:
+        <select name="scenario_b">
+          {% for sc in saved_scenarios %}
+            <option value="{{ sc.name }}">{{ sc.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Compare</button>
+      </form>
+    {% endif %}
+
+    {% if comparison %}
+      <p style="color: green;">
+        <strong>Comparison:</strong>
+        {{ comparison.scenario_a.name }} ({{ comparison.scenario_a.projected_gpa }})
+        vs.
+        {{ comparison.scenario_b.name }} ({{ comparison.scenario_b.projected_gpa }})
+        — Difference: {{ comparison.gpa_difference }}
+        — Higher: {{ comparison.higher_scenario }}
+      </p>
+    {% endif %}
+  {% else %}
+    <p>No saved scenarios yet. Enter expected grades and a scenario name above to save one.</p>
   {% endif %}
 
   <hr>
