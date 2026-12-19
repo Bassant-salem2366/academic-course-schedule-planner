@@ -15,7 +15,7 @@ class ScheduleDraftRepository:
     def add_section(self, student_id, section_id):
         raise NotImplementedError
 
-    def remove_section(self, student_id, section_id):
+    def remove_section(self, student_id, section_id, raise_on_error=False):
         raise NotImplementedError
 
     def clear_draft(self, student_id, cursor=None):
@@ -129,8 +129,10 @@ class SqlScheduleDraftRepository(ScheduleDraftRepository):
             if conn is not None:
                 conn.close()
 
-    def remove_section(self, student_id, section_id):
+    def remove_section(self, student_id, section_id, raise_on_error=False):
         if get_connection is None:
+            if raise_on_error:
+                raise RuntimeError("Database connection is unavailable.")
             return False
         conn = None
         try:
@@ -151,6 +153,8 @@ class SqlScheduleDraftRepository(ScheduleDraftRepository):
         except Exception:
             if conn is not None:
                 conn.rollback()
+            if raise_on_error:
+                raise
             return False
         finally:
             if conn is not None:

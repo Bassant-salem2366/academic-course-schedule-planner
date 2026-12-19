@@ -12,7 +12,10 @@ from models.RegistrationPolicy import RegistrationPolicy
 from models.ScheduleDraft import ScheduleDraft
 from models.profile_model import get_student_profile
 from src.repositories.academic_repository import AcademicDataRepository
-from src.repositories.registration_repositories import SqlEnrollmentRepository
+from src.repositories.registration_repositories import (
+    SqlEnrollmentRepository,
+    SqlScheduleDraftRepository,
+)
 
 timetable_bp = Blueprint("timetable", __name__)
 
@@ -189,46 +192,28 @@ def add_draft_course(section_id):
 
 @timetable_bp.route("/draft/remove/<section_id>", methods=["POST"])
 def remove_draft_course(section_id):
-
-    conn = get_connection()
-
     try:
-        cursor = conn.cursor()
-
-        cursor.execute(
-            """
-            DELETE i
-            FROM dbo.ScheduleDraftItems i
-            JOIN dbo.ScheduleDrafts d
-                ON i.DraftId = d.DraftId
-            WHERE d.StudentId = ?
-                AND i.SectionId = ?
-            """,
-            (g.student_id, section_id)
+        removed = SqlScheduleDraftRepository().remove_section(
+            g.student_id,
+            section_id,
+            raise_on_error=True,
         )
-
-        removed = cursor.rowcount > 0
-        conn.commit()
 
         if removed:
             session["timetable_message"] = (
                 f"Removed section {section_id} from draft"
             )
-            session["timetable_message_ok"] = True
-
         else:
             session["timetable_message"] = (
                 f"Section {section_id} was not found in draft"
             )
-            session["timetable_message_ok"] = False
+
+        session["timetable_message_ok"] = removed
 
     except Exception:
-        conn.rollback()
+        current_app.logger.exception("Could not remove section")
         session["timetable_message"] = "Could not remove section"
         session["timetable_message_ok"] = False
-
-    finally:
-        conn.close()
 
     return redirect(url_for("timetable.index"))
 
