@@ -7,7 +7,17 @@ from flask import Blueprint, render_template
 from flask import request, abort, redirect
 from flask import url_for, current_app, session
 
-from src.models import admin_course as model
+from src.repositories.admin_course_repository import AdminCourseRepository
+
+default_repository = AdminCourseRepository()
+
+
+def get_admin_repository():
+    repository = current_app.config.get("ADMIN_COURSE_REPOSITORY")
+    if repository is None:
+        return default_repository
+    return repository
+
 from src.services.section_changes import get_section_changes
 
 
@@ -63,13 +73,13 @@ def number(value, label, minimum=1):
 
     except (ValueError, TypeError):
 
-        raise model.ValidationError(
+        raise AdminCourseRepository.ValidationError(
             f'{label} must be a whole number.'
         )
 
     if not minimum <= n <= 2147483647:
 
-        raise model.ValidationError(
+        raise AdminCourseRepository.ValidationError(
             f'{label} must be between '
             f'{minimum} and 2147483647.'
         )
@@ -109,7 +119,7 @@ def course_data(existing=None):
         r'[A-Z0-9][A-Z0-9-]{0,99}', code
     ):
 
-        raise model.ValidationError(
+        raise AdminCourseRepository.ValidationError(
             'Course code must contain letters, '
             'numbers or hyphens, without spaces.'
         )
@@ -122,7 +132,7 @@ def course_data(existing=None):
         or len(description) > 500
     ):
 
-        raise model.ValidationError(
+        raise AdminCourseRepository.ValidationError(
             'Enter a title and department '
             '(up to 100 characters); '
             'description up to 500.'
@@ -152,7 +162,7 @@ def parse_slots(value):
             or parts[0].title() not in DAYS
         ):
 
-            raise model.ValidationError(
+            raise AdminCourseRepository.ValidationError(
                 'Use one slot per line: '
                 'Tuesday,09:00,11:00.'
             )
@@ -164,7 +174,7 @@ def parse_slots(value):
             for p in parts[1:]
         ):
 
-            raise model.ValidationError(
+            raise AdminCourseRepository.ValidationError(
                 'Use 24-hour time in HH:MM format.'
             )
 
@@ -180,13 +190,13 @@ def parse_slots(value):
 
         except ValueError:
 
-            raise model.ValidationError(
+            raise AdminCourseRepository.ValidationError(
                 'Enter valid start and end times.'
             )
 
         if start >= end:
 
-            raise model.ValidationError(
+            raise AdminCourseRepository.ValidationError(
                 'End time must be later than start time.'
             )
 
@@ -195,7 +205,7 @@ def parse_slots(value):
             for d, a, b in slots
         ):
 
-            raise model.ValidationError(
+            raise AdminCourseRepository.ValidationError(
                 'Time slots within the same section overlap.'
             )
 
@@ -203,13 +213,13 @@ def parse_slots(value):
 
     if not slots:
 
-        raise model.ValidationError(
+        raise AdminCourseRepository.ValidationError(
             'Enter at least one time slot.'
         )
 
     if len(slots) > 50:
 
-        raise model.ValidationError(
+        raise AdminCourseRepository.ValidationError(
             'Maximum 50 time slots per section.'
         )
 
@@ -260,7 +270,7 @@ def section_data(existing=None):
         or len(room) > 50
     ):
 
-        raise model.ValidationError(
+        raise AdminCourseRepository.ValidationError(
             'Choose a course and enter an instructor '
             'and room (max. 100 and 50 characters).'
         )
@@ -300,11 +310,11 @@ def database_error(exc):
 @admin_course_bp.route('/courses')
 def manage_courses():
 
-    sections, slots = model.get_all_sections()
+    sections, slots = get_admin_repository().get_all_sections()
 
     return render_template(
         'admin_courses.html',
-        courses=model.get_all_courses(),
+        courses=get_admin_repository().get_all_courses(),
         sections=sections,
         slots=slots,
         csrf_token=session['admin_csrf'],
@@ -326,7 +336,7 @@ def manage_courses():
 def course_form(code=None):
 
     course = (
-        model.get_course_by_code(code)
+        get_admin_repository().get_course_by_code(code)
         if code is not None
         else None
     )
@@ -345,11 +355,11 @@ def course_form(code=None):
 
             if course:
 
-                model.update_course(*data)
+                get_admin_repository().update_course(*data)
 
             else:
 
-                model.add_course(*data)
+                get_admin_repository().add_course(*data)
 
             return redirect(
                 url_for(
@@ -359,7 +369,7 @@ def course_form(code=None):
                 code=303
             )
 
-        except model.ValidationError as exc:
+        except AdminCourseRepository.ValidationError as exc:
 
             error = str(exc)
 
@@ -383,7 +393,7 @@ def course_form(code=None):
 )
 def archive_course_action(code):
 
-    course = model.get_course_by_code(code)
+    course = get_admin_repository().get_course_by_code(code)
 
     if not course:
 
@@ -395,7 +405,7 @@ def archive_course_action(code):
 
         try:
 
-            model.archive_course(code)
+            get_admin_repository().archive_course(code)
 
             return redirect(
                 url_for(
@@ -405,7 +415,7 @@ def archive_course_action(code):
                 code=303
             )
 
-        except model.ValidationError as exc:
+        except AdminCourseRepository.ValidationError as exc:
 
             error = str(exc)
 
@@ -436,7 +446,7 @@ def archive_course_action(code):
 def section_form(section_no=None):
 
     section, slots = (
-        model.get_section(section_no)
+        get_admin_repository().get_section(section_no)
         if section_no is not None
         else (None, [])
     )
@@ -475,7 +485,7 @@ def section_form(section_no=None):
                     data[6]
                 )
 
-            model.save_section(
+            get_admin_repository().save_section(
                 *data,
                 editing=section is not None
             )
@@ -520,7 +530,7 @@ def section_form(section_no=None):
                 code=303
             )
 
-        except model.ValidationError as exc:
+        except AdminCourseRepository.ValidationError as exc:
 
             error = str(exc)
 
@@ -537,7 +547,7 @@ def section_form(section_no=None):
     )
 
     courses = [
-        c for c in model.get_all_courses()
+        c for c in get_admin_repository().get_all_courses()
 
         if c.CourseStatus == 'Active'
         or (section and c.code == section.courseCode)
@@ -548,7 +558,7 @@ def section_form(section_no=None):
         section=section,
         slot_text=slot_text,
         courses=courses,
-        semesters=model.get_semesters(),
+        semesters=get_admin_repository().get_semesters(),
         error=error,
         csrf_token=session['admin_csrf']
     )
@@ -562,7 +572,7 @@ def section_form(section_no=None):
 )
 def archive_section_action(section_no):
 
-    section, _ = model.get_section(section_no)
+    section, _ = get_admin_repository().get_section(section_no)
 
     if not section:
 
@@ -574,7 +584,7 @@ def archive_section_action(section_no):
 
         try:
 
-            model.archive_section(section_no)
+            get_admin_repository().archive_section(section_no)
 
             return redirect(
                 url_for(
@@ -584,7 +594,7 @@ def archive_section_action(section_no):
                 code=303
             )
 
-        except model.ValidationError as exc:
+        except AdminCourseRepository.ValidationError as exc:
 
             error = str(exc)
 

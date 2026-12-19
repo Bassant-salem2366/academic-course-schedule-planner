@@ -65,7 +65,7 @@ def client():
 def section_model():
 
     with patch(
-        "src.controllers.admin_course_controller.model"
+        "src.controllers.admin_course_controller.default_repository"
     ) as model:
 
         model.ValidationError = ValidationError
