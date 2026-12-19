@@ -120,30 +120,3 @@ class SqlFavoriteRepository(FavoriteRepository):
         if deleted:
             return True, f"{course_code} removed from favorites."
         return False, "Course is not in favorites."
-    
-    def add_favorite(self, student_id, course_code):
-        conn = get_connection()
-        cur = conn.cursor()
-        cur.execute(
-            """IF NOT EXISTS (
-                   SELECT 1 FROM dbo.FavoriteCourses WHERE studentNO = ? AND courseCode = ?
-               )
-               INSERT INTO dbo.FavoriteCourses (studentNO, courseCode) VALUES (?, ?)""",
-            (student_id, course_code, student_id, course_code),
-        )
-        conn.commit()
-        conn.close()
-        return True
-
-    def remove_favorite(self, student_id, course_code):
-        conn = get_connection()
-        cur = conn.cursor()
-        cur.execute(
-            "DELETE FROM dbo.FavoriteCourses WHERE studentNO = ? AND courseCode = ?",
-            (student_id, course_code),
-        )
-        deleted = cur.rowcount > 0
-        conn.commit()
-        conn.close()
-        return deleted
-    
